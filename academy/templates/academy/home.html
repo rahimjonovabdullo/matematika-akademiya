@@ -4,74 +4,118 @@
 {% include "academy/_home_style.html" %}
 {% include "academy/_home_style2.html" %}
 <style>
-.hx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
-.hx-top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em;color:#14231c}
-.hx-top p{margin:4px 0 0;color:#6b7280;font-size:14px}
-.hx-link{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;background:#fff;border:1px solid #e5e7df;color:#14231c;font-weight:800;font-size:14px;text-decoration:none}
-.hx-link:hover{background:#f6f7f2}
+@property --hxa{syntax:'<angle>';initial-value:0deg;inherits:false}
+.hx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 20px;animation:hxUp .6s both}
+.hx-hi{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:#fff;border:1px solid #e5e7df;font-size:13px;font-weight:800;color:#14231c;box-shadow:0 4px 14px rgba(15,35,24,.06)}
+.hx-hi i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#d5f24c,#5ee08f);box-shadow:0 0 0 4px rgba(213,242,76,.25);animation:hxPulse 2.4s infinite}
+.hx-top h1{margin:12px 0 0;font-size:clamp(26px,3.2vw,36px);font-weight:800;letter-spacing:-.02em;color:#14231c;line-height:1.1}
+.hx-top h1 span{background:linear-gradient(90deg,#2f7a3a,#14807a,#2c55b8,#2f7a3a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hxShine 6s linear infinite}
+.hx-link{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:#14231c;color:#fff;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 8px 22px rgba(20,35,28,.25);transition:transform .2s}
+.hx-link:hover{transform:translateY(-2px)}
 
-.hx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.hx-card{position:relative;display:flex;flex-direction:column;min-height:190px;padding:22px 22px 18px;border-radius:24px;color:#fff;text-decoration:none;overflow:hidden;
-  box-shadow:0 10px 28px rgba(15,35,24,.14);transition:transform .2s,box-shadow .2s}
-.hx-card::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
-.hx-card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(15,35,24,.24)}
-.hx-card.on{outline:3px solid #d5f24c;outline-offset:3px}
-.hx-card.ms{background:linear-gradient(140deg,#1f4d2b 0%,#2f7a3a 60%,#7fbf3a 130%)}
-.hx-card.at{background:linear-gradient(140deg,#0f4c4a 0%,#14807a 60%,#3cc9b8 130%)}
-.hx-card.st{background:linear-gradient(140deg,#1c2f6b 0%,#2c55b8 60%,#5aa0f5 130%)}
-.hx-big{position:absolute;right:-6px;bottom:-30px;font-size:150px;font-weight:800;line-height:1;color:rgba(255,255,255,.10);pointer-events:none;user-select:none}
-.hx-row{position:relative;display:flex;align-items:center;gap:12px}
-.hx-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);flex:none}
-.hx-ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hx-card b{font-size:22px;font-weight:800;letter-spacing:-.01em}
-.hx-card p{position:relative;margin:14px 0 16px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.85);max-width:300px}
-.hx-go{position:relative;margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#fff;color:#14231c;font-weight:800;font-size:14px}
-.hx-go i{font-style:normal;transition:transform .2s}
-.hx-card:hover .hx-go i{transform:translateX(4px)}
+.hx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:1200px}
+.hx-card{--c1:#d5f24c;--c2:#3fa34d;--bg1:#0f2a17;--bg2:#1d5a2c;--mx:50%;--my:30%;
+  position:relative;display:flex;flex-direction:column;min-height:300px;padding:3px;border-radius:28px;text-decoration:none;color:#fff;
+  transform-style:preserve-3d;transition:transform .25s ease,box-shadow .3s;animation:hxUp .7s both;animation-delay:calc(var(--i) * .12s + .1s);
+  box-shadow:0 18px 40px -12px rgba(15,35,24,.35)}
+.hx-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;
+  background:conic-gradient(from var(--hxa),transparent 0 60%,var(--c1) 75%,#fff 80%,var(--c1) 85%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:hxSpin 5s linear infinite;opacity:.9}
+.hx-in{position:relative;flex:1;display:flex;flex-direction:column;border-radius:25px;padding:24px 24px 20px;overflow:hidden;
+  background:radial-gradient(420px 260px at var(--mx) var(--my),rgba(255,255,255,.16),transparent 60%),
+             radial-gradient(500px 300px at 110% -10%,var(--c2),transparent 60%),
+             linear-gradient(150deg,var(--bg1),var(--bg2))}
+.hx-in::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:26px 26px;-webkit-mask:radial-gradient(circle at 80% 20%,#000,transparent 75%);mask:radial-gradient(circle at 80% 20%,#000,transparent 75%);pointer-events:none}
+.hx-card.ms{--c1:#d5f24c;--c2:rgba(127,191,58,.55);--bg1:#0d2614;--bg2:#1f5a2d}
+.hx-card.at{--c1:#5eead4;--c2:rgba(60,201,184,.5);--bg1:#06282a;--bg2:#0f5f5b}
+.hx-card.st{--c1:#93c5fd;--c2:rgba(90,160,245,.55);--bg1:#0d1840;--bg2:#24449a}
+.hx-card:hover{box-shadow:0 30px 60px -14px rgba(15,35,24,.5)}
+.hx-card.on::before{opacity:1;animation-duration:2.5s}
+.hx-card.on .hx-in{box-shadow:inset 0 0 0 2px var(--c1)}
+
+.hx-f{position:absolute;font-weight:800;color:rgba(255,255,255,.13);pointer-events:none;user-select:none;animation:hxFloat 9s ease-in-out infinite;white-space:nowrap}
+.hx-f.f1{right:8%;top:10%;font-size:44px}
+.hx-f.f2{right:30%;top:42%;font-size:22px;animation-delay:-3s}
+.hx-f.f3{right:6%;bottom:22%;font-size:30px;animation-delay:-6s}
+.hx-f.f4{left:46%;top:8%;font-size:18px;animation-delay:-1.5s}
+.hx-big{position:absolute;right:-10px;bottom:-46px;font-size:190px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.12);pointer-events:none;user-select:none;transform:translateZ(20px)}
+
+.hx-ic{position:relative;width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--c1);color:#0d1f14;box-shadow:0 0 0 6px rgba(255,255,255,.07),0 10px 30px -4px var(--c1);transform:translateZ(40px)}
+.hx-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hx-tag{position:absolute;top:24px;right:22px;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:var(--c1)}
+.hx-in b{position:relative;margin-top:18px;font-size:26px;font-weight:800;letter-spacing:-.02em;transform:translateZ(30px)}
+.hx-in p{position:relative;margin:8px 0 14px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.78);max-width:300px}
+.hx-ul{position:relative;list-style:none;margin:0 0 18px;padding:0;display:grid;gap:7px}
+.hx-ul li{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:rgba(255,255,255,.92)}
+.hx-ul li::before{content:"✓";width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;background:rgba(255,255,255,.12);color:var(--c1);flex:none}
+.hx-go{position:relative;margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;background:#fff;color:#0d1f14;font-weight:800;font-size:14px;overflow:hidden;isolation:isolate;transform:translateZ(30px)}
+.hx-go::before{content:"";position:absolute;inset:0;background:var(--c1);transform:translateX(-101%);transition:transform .35s ease;z-index:-1}
+.hx-card:hover .hx-go::before{transform:translateX(0)}
+.hx-go i{font-style:normal;transition:transform .25s}
+.hx-card:hover .hx-go i{transform:translateX(5px)}
+
+@keyframes hxSpin{to{--hxa:360deg}}
+@keyframes hxUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes hxFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(6deg)}}
+@keyframes hxShine{to{background-position:300% 0}}
+@keyframes hxPulse{0%,100%{box-shadow:0 0 0 4px rgba(213,242,76,.25)}50%{box-shadow:0 0 0 8px rgba(213,242,76,.08)}}
 
 @media (max-width:900px){
-  .hx-grid{grid-template-columns:1fr;gap:12px}
+  .hx-grid{grid-template-columns:1fr;gap:14px}
   .hx-card{min-height:0}
-  .hx-top h1{font-size:22px}
+  .hx-big{font-size:150px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hx-card,.hx-card::before,.hx-f,.hx-top,.hx-top h1 span,.hx-hi i{animation:none!important}
 }
 </style>
 
 <div class="hm">
   <div class="hx-top">
     <div>
-      <h1>Yo'nalishni tanlang</h1>
-      <p>Darslar, testlar va natijalar — har bir yo'nalish uchun alohida.</p>
+      <span class="hx-hi"><i></i>{% if user.is_authenticated %}Xush kelibsiz, {{ user.first_name|default:user.username }}! 👋{% else %}Matematika Akademiya{% endif %}</span>
+      <h1>Qaysi <span>yo'nalishda</span> o'qiymiz?</h1>
     </div>
     <a class="hx-link" href="{% url 'tests_list' %}">Barcha testlar →</a>
   </div>
 
   <div class="hx-grid">
-    <a class="hx-card ms{% if bolim == 'milliy' %} on{% endif %}" href="{% url 'home' %}?bolim=milliy">
-      <span class="hx-big">∑</span>
-      <div class="hx-row">
+    <a class="hx-card ms{% if bolim == 'milliy' %} on{% endif %}" style="--i:0" href="{% url 'home' %}?bolim=milliy">
+      <div class="hx-in">
+        <span class="hx-f f1">∑</span><span class="hx-f f2">x²+y²</span><span class="hx-f f3">√x</span><span class="hx-f f4">log₂8</span>
+        <span class="hx-big">∑</span>
+        <span class="hx-tag">MILLIY</span>
         <div class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5 7 22l5-3 5 3-1.5-7.5"/></svg></div>
         <b>Milliy Sertifikat</b>
+        <p>A+ darajaga olib boradigan tizimli tayyorgarlik.</p>
+        <ul class="hx-ul"><li>Video darslar</li><li>Mavzu bo'yicha testlar</li><li>To'liq imtihon variantlari</li></ul>
+        <span class="hx-go">Kirish <i>→</i></span>
       </div>
-      <p>Milliy sertifikat imtihoniga darslar, mavzu testlari va to'liq variantlar.</p>
-      <span class="hx-go">Kirish <i>→</i></span>
     </a>
-    <a class="hx-card at{% if bolim == 'attestatsiya' %} on{% endif %}" href="{% url 'home' %}?bolim=attestatsiya">
-      <span class="hx-big">π</span>
-      <div class="hx-row">
+    <a class="hx-card at{% if bolim == 'attestatsiya' %} on{% endif %}" style="--i:1" href="{% url 'home' %}?bolim=attestatsiya">
+      <div class="hx-in">
+        <span class="hx-f f1">π</span><span class="hx-f f2">sin²α</span><span class="hx-f f3">∞</span><span class="hx-f f4">a·b</span>
+        <span class="hx-big">π</span>
+        <span class="hx-tag">USTOZLAR</span>
         <div class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
         <b>Attestatsiya</b>
+        <p>O'qituvchilar toifasini oshirish uchun tayyorgarlik.</p>
+        <ul class="hx-ul"><li>Savollar bazasi</li><li>Imtihon formatidagi testlar</li><li>Batafsil natija tahlili</li></ul>
+        <span class="hx-go">Kirish <i>→</i></span>
       </div>
-      <p>O'qituvchilar attestatsiyasi uchun darslar va imtihon formatidagi testlar.</p>
-      <span class="hx-go">Kirish <i>→</i></span>
     </a>
-    <a class="hx-card st{% if bolim == 'sat' %} on{% endif %}" href="{% url 'home' %}?bolim=sat">
-      <span class="hx-big">∫</span>
-      <div class="hx-row">
+    <a class="hx-card st{% if bolim == 'sat' %} on{% endif %}" style="--i:2" href="{% url 'home' %}?bolim=sat">
+      <div class="hx-in">
+        <span class="hx-f f1">∫</span><span class="hx-f f2">f(x)</span><span class="hx-f f3">1600</span><span class="hx-f f4">y=mx+b</span>
+        <span class="hx-big">∫</span>
+        <span class="hx-tag">BLUEBOOK</span>
         <div class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></div>
         <b>SAT</b>
+        <p>Haqiqiy imtihon muhitida mashq qiling.</p>
+        <ul class="hx-ul"><li>Full Mock testlar</li><li>Desmos kalkulyatori</li><li>400–1600 shkalada ball</li></ul>
+        <span class="hx-go">Kirish <i>→</i></span>
       </div>
-      <p>Bluebook uslubidagi Full Mock testlar va 400–1600 shkaladagi natija.</p>
-      <span class="hx-go">Kirish <i>→</i></span>
     </a>
   </div>
 
@@ -106,4 +150,27 @@
   </div>
   {% endif %}
 </div>
+
+<script>
+(function(){
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+  document.querySelectorAll('.hx-card').forEach(function(card){
+    var inner = card.querySelector('.hx-in');
+    card.addEventListener('mousemove', function(e){
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.animation = 'none';
+      card.style.transform = 'rotateX(' + ((0.5 - y) * 10).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * 12).toFixed(2) + 'deg) translateY(-6px)';
+      inner.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      inner.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    });
+    card.addEventListener('mouseleave', function(){
+      card.style.transform = '';
+      inner.style.setProperty('--mx', '50%');
+      inner.style.setProperty('--my', '30%');
+    });
+  });
+})();
+</script>
 {% endblock %}
