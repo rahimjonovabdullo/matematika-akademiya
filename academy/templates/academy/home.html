@@ -3,36 +3,101 @@
 {% block content %}
 {% include "academy/_home_style.html" %}
 {% include "academy/_home_style2.html" %}
+<style>
+.hx{position:relative;overflow:hidden;border-radius:32px;padding:40px 40px 36px;color:#fff;
+  background:radial-gradient(900px 420px at 88% -10%,rgba(213,242,76,.28),transparent 60%),
+             radial-gradient(700px 380px at -10% 120%,rgba(56,189,248,.18),transparent 60%),
+             linear-gradient(135deg,#0f2318 0%,#16301f 55%,#1d3b25 100%);
+  box-shadow:0 24px 60px rgba(15,35,24,.28)}
+.hx::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hx-sym{position:absolute;font-weight:800;color:rgba(213,242,76,.13);pointer-events:none;user-select:none;line-height:1}
+.hx-sym.a{font-size:120px;right:4%;top:-12px;transform:rotate(-8deg)}
+.hx-sym.b{font-size:90px;right:26%;top:30px;transform:rotate(10deg)}
+.hx-sym.c{font-size:70px;right:14%;top:150px}
+.hx-in{position:relative;z-index:1}
+.hx-chip{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-size:12px;font-weight:800;letter-spacing:.08em}
+.hx-chip i{width:20px;height:20px;border-radius:50%;background:#d5f24c;box-shadow:0 0 18px rgba(213,242,76,.8)}
+.hx-h{margin:18px 0 10px;font-size:clamp(30px,4.2vw,50px);line-height:1.08;font-weight:800;letter-spacing:-.02em;max-width:760px}
+.hx-h span{background:linear-gradient(90deg,#d5f24c,#9be15d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hx-p{margin:0 0 22px;font-size:16px;line-height:1.6;color:rgba(255,255,255,.78);max-width:640px}
+.hx-cta{display:flex;gap:10px;flex-wrap:wrap}
+.hx-b1,.hx-b2{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+.hx-b1{background:#d5f24c;color:#14231c;box-shadow:0 10px 28px rgba(213,242,76,.35)}
+.hx-b1:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(213,242,76,.5)}
+.hx-b2{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.hx-b2:hover{background:rgba(255,255,255,.16)}
+
+.hx-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.hx-card{--c:#d5f24c;--g:rgba(213,242,76,.22);position:relative;display:flex;flex-direction:column;gap:10px;min-height:210px;padding:22px 22px 20px;border-radius:24px;text-decoration:none;color:#fff;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.hx-card::after{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-80px;border-radius:50%;background:radial-gradient(circle,var(--g),transparent 70%);transition:transform .3s}
+.hx-card:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.hx-card:hover::after{transform:scale(1.25)}
+.hx-card.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset,0 18px 40px rgba(0,0,0,.3)}
+.hx-card.ms{--c:#d5f24c;--g:rgba(213,242,76,.30)}
+.hx-card.at{--c:#5eead4;--g:rgba(94,234,212,.28)}
+.hx-card.st{--c:#93c5fd;--g:rgba(147,197,253,.30)}
+.hx-ic{position:relative;z-index:1;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--c);color:#14231c;box-shadow:0 8px 22px var(--g)}
+.hx-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hx-card b{position:relative;z-index:1;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.hx-card p{position:relative;z-index:1;margin:0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.72)}
+.hx-tags{position:relative;z-index:1;display:flex;gap:6px;flex-wrap:wrap}
+.hx-tags span{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.85)}
+.hx-go{position:relative;z-index:1;margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--c)}
+.hx-go i{font-style:normal;transition:transform .2s}
+.hx-card:hover .hx-go i{transform:translateX(5px)}
+
+@media (max-width:900px){
+  .hx{padding:28px 20px 24px;border-radius:26px}
+  .hx-grid{grid-template-columns:1fr;gap:12px;margin-top:24px}
+  .hx-card{min-height:0}
+  .hx-sym.b,.hx-sym.c{display:none}
+}
+</style>
 
 <div class="hm">
-  <section class="hm-hero" style="grid-template-columns: 1fr">
-    <span class="hm-sym s1">∑</span><span class="hm-sym s2">π</span><span class="hm-sym s3">√</span><span class="hm-sym s4">∫</span>
-    <div>
-      <span class="hm-chip"><i></i>MATEMATIKA AKADEMIYA</span>
-      <h1 class="hm-h">Matematikani <span>oson va natijali</span> o'rganing</h1>
-      <p class="hm-p">Video darslar, online testlar va natijalaringiz nazorati bitta joyda. Milliy sertifikat, attestatsiya va SAT imtihonlariga tayyorlaning.</p>
-      <div class="hm-cta">
+  <section class="hx">
+    <span class="hx-sym a">∑</span><span class="hx-sym b">∫</span><span class="hx-sym c">π</span>
+    <div class="hx-in">
+      <span class="hx-chip"><i></i>MATEMATIKA AKADEMIYA</span>
+      <h1 class="hx-h">Matematikani <span>oson va natijali</span> o'rganing</h1>
+      <p class="hx-p">Video darslar, online testlar va natijalaringiz nazorati bitta joyda. O'zingizga kerakli yo'nalishni tanlang.</p>
+      <div class="hx-cta">
         {% if user.is_authenticated %}
-        <a class="hm-b1" href="{% url 'dashboard' %}">Kabinetga o'tish →</a>
+        <a class="hx-b1" href="{% url 'dashboard' %}">Kabinetga o'tish →</a>
         {% else %}
-        <a class="hm-b1" href="{% url 'register' %}">Boshlash →</a>
-        <a class="hm-b2" href="{% url 'login' %}">Kirish</a>
+        <a class="hx-b1" href="{% url 'register' %}">Boshlash →</a>
+        <a class="hx-b2" href="{% url 'login' %}">Kirish</a>
         {% endif %}
-        <a class="hm-b2" href="{% url 'tests_list' %}">Testlarni ko'rish</a>
+        <a class="hx-b2" href="{% url 'tests_list' %}">Testlarni ko'rish</a>
       </div>
-      <div class="hm-feats"><span>Video darslar</span><span>Online testlar</span><span>Liderlar reytingi</span></div>
+    </div>
+
+    <div class="hx-grid">
+      <a class="hx-card ms{% if bolim == 'milliy' %} on{% endif %}" href="{% url 'home' %}?bolim=milliy">
+        <div class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5 7 22l5-3 5 3-1.5-7.5"/></svg></div>
+        <b>Milliy Sertifikat</b>
+        <p>Milliy sertifikat imtihoniga to'liq tayyorgarlik: darslar, mavzulashtirilgan testlar va to'liq variantlar.</p>
+        <div class="hx-tags"><span>Video darslar</span><span>Testlar</span></div>
+        <span class="hx-go">Kirish <i>→</i></span>
+      </a>
+      <a class="hx-card at{% if bolim == 'attestatsiya' %} on{% endif %}" href="{% url 'home' %}?bolim=attestatsiya">
+        <div class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
+        <b>Attestatsiya</b>
+        <p>O'qituvchilar attestatsiyasi uchun darslar, savollar bazasi va real imtihon formatidagi testlar.</p>
+        <div class="hx-tags"><span>Savollar bazasi</span><span>Imtihon formati</span></div>
+        <span class="hx-go">Kirish <i>→</i></span>
+      </a>
+      <a class="hx-card st{% if bolim == 'sat' %} on{% endif %}" href="{% url 'home' %}?bolim=sat">
+        <div class="hx-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></div>
+        <b>SAT</b>
+        <p>Bluebook uslubidagi Full Mock testlar, Desmos kalkulyatori va 400–1600 shkaladagi natija.</p>
+        <div class="hx-tags"><span>Full Mock</span><span>Desmos</span></div>
+        <span class="hx-go">Kirish <i>→</i></span>
+      </a>
     </div>
   </section>
-
-  {% if not bolim %}
-  <div class="hm-sec"><h2>Yo'nalishni tanlang</h2></div>
-  <div class="hm-cats">
-    <a class="hm-cat" style="--i: 0" href="{% url 'home' %}?bolim=milliy"><div class="ic">MS</div><b>Milliy Sertifikat</b><p>Milliy sertifikat imtihoniga tayyorgarlik darslari.</p></a>
-    <a class="hm-cat" style="--i: 1" href="{% url 'home' %}?bolim=attestatsiya"><div class="ic">AT</div><b>Attestatsiya</b><p>Attestatsiya uchun darslar va mashqlar.</p></a>
-    <a class="hm-cat" style="--i: 2" href="{% url 'home' %}?bolim=sat"><div class="ic">SAT</div><b>SAT</b><p>SAT matematika darslari va mashq testlari.</p></a>
-    <a class="hm-cat" style="--i: 3" href="{% url 'tests_list' %}"><div class="ic">T</div><b>Testlar</b><p>Barcha testlar bir joyda, natijangiz darrov chiqadi.</p></a>
-  </div>
-  {% endif %}
 
   {% if courses %}
   <div class="hm-sec"><h2>Kurslar</h2>{% if bolim %}<a href="{% url 'home' %}">← Barcha yo'nalishlar</a>{% endif %}</div>
@@ -52,7 +117,7 @@
     <div class="ic">∑</div>
     <b>Bu yo'nalishda hozircha kurs yo'q</b>
     <p>Yangi kurslar tez orada qo'shiladi. Hozircha testlarni yechib ko'ring.</p>
-    <a href="{% url 'tests_list' %}">Testlarga o'tish →</a>
+    <a href="{% url 'tests_list' %}?bolim={{ bolim }}">Testlarga o'tish →</a>
   </div>
   {% endif %}
 
