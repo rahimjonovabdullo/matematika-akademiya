@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}O'quvchilar{% endblock %}
+{% block content %}
+<style>
+  .st-wrap{max-width:1200px}
+  .st-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .st-head h2{margin:0;font-size:28px}
+  .st-live{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:#e9fbe9;border:1px solid #bfeac4;color:#14532d;font-weight:800;font-size:15px}
+  .st-live i{width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:stPulse 1.8s infinite}
+  @keyframes stPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  .st-form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .st-form input[type=text]{padding:10px 14px;border:1px solid #e5e5df;border-radius:999px;font-size:15px;min-width:260px;font-family:inherit}
+  .st-form button,.st-tab{padding:10px 18px;border:1px solid #e5e5df;border-radius:999px;background:#fff;color:#14231c;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;font-family:inherit}
+  .st-form button{background:#d5f24c;border-color:#d5f24c}
+  .st-tab.on{background:#14231c;border-color:#14231c;color:#fff}
+  .st-info{font-size:14px;color:#6b7280;margin-bottom:10px}
+  .st-box{background:#fff;border:1px solid #e9e9e3;border-radius:18px;overflow-x:auto}
+  .st-box table{width:100%;border-collapse:collapse;min-width:980px}
+  .st-box th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6b7280;padding:12px 14px;border-bottom:1px solid #eeeee8;white-space:nowrap}
+  .st-box td{padding:11px 14px;border-bottom:1px solid #f1f1ec;font-size:14.5px;vertical-align:middle}
+  .st-box tr:last-child td{border-bottom:0}
+  .st-box tr.on td{background:#f6fdf6}
+  .st-name b{display:block}
+  .st-name small{color:#8a939c;font-size:12px}
+  .st-login{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;background:#f4f5f0;padding:3px 8px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .st-login:hover{background:#e8f7a8}
+  .st-dot{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+  .st-dot i{width:9px;height:9px;border-radius:50%;background:#cbd5e1}
+  .st-dot.on{color:#15803d}
+  .st-dot.on i{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+  .st-num{text-align:right;white-space:nowrap}
+  .st-pw{display:flex;gap:6px}
+  .st-pw input{width:130px;padding:7px 10px;border:1px solid #e5e5df;border-radius:10px;font-size:13px;font-family:inherit}
+  .st-pw button{padding:7px 12px;border:0;border-radius:10px;background:#14231c;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+  .st-empty{padding:24px;text-align:center;color:#6b7280}
+  .st-note{margin-top:10px;font-size:13px;color:#6b7280}
+</style>
+
+<div class="st-wrap">
+  <div class="st-head">
+    <h2>O'quvchilar</h2>
+    <span class="st-live"><i></i>Hozir onlayn: {{ online_count }} ta</span>
+  </div>
+
+  <form class="st-form" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Ism, login yoki telefon" autocomplete="off">
+    {% if only_online %}<input type="hidden" name="onlayn" value="1">{% endif %}
+    <button type="submit">Qidirish</button>
+    <a class="st-tab{% if not only_online %} on{% endif %}" href="{% url 'manage_students' %}{% if q %}?q={{ q|urlencode }}{% endif %}">Hammasi</a>
+    <a class="st-tab{% if only_online %} on{% endif %}" href="{% url 'manage_students' %}?onlayn=1{% if q %}&q={{ q|urlencode }}{% endif %}">🟢 Faqat onlaynlar</a>
+  </form>
+
+  <div class="st-info">Topildi: <b>{{ found }}</b> ta o'quvchi{% if found > limit %} (birinchi {{ limit }} tasi ko'rsatilgan){% endif %}</div>
+
+  <div class="st-box">
+    {% if rows %}
+    <table>
+      <tr>
+        <th>Holat</th><th>Ism</th><th>Login</th><th>Telefon</th><th>Ro'yxatdan o'tgan</th><th class="st-num">Testlar</th><th>Yangi parol</th>
+      </tr>
+      {% for r in rows %}
+      <tr class="{% if r.online %}on{% endif %}">
+        <td><span class="st-dot{% if r.online %} on{% endif %}"><i></i>{% if r.online %}Onlayn{% else %}{{ r.ago }}{% endif %}</span></td>
+        <td class="st-name"><b>{{ r.name }}</b>{% if r.email %}<small>{{ r.email }}</small>{% endif %}</td>
+        <td><span class="st-login" title="Nusxalash uchun bosing" data-copy="{{ r.username }}">{{ r.username }}</span></td>
+        <td style="white-space:nowrap">{{ r.phone|default:"—" }}</td>
+        <td style="white-space:nowrap">{{ r.joined|date:"d.m.Y H:i" }}</td>
+        <td class="st-num">{{ r.tests }}</td>
+        <td>
+          <form class="st-pw" method="post" action="{% url 'manage_student_password' r.id %}" onsubmit="return confirm('{{ r.username }} uchun yangi parol o\'rnatilsinmi?')">
+            {% csrf_token %}
+            <input type="hidden" name="q" value="{{ q }}">
+            <input type="text" name="password" placeholder="yangi parol" minlength="4" required autocomplete="off">
+            <button type="submit">Saqlash</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+      <div class="st-empty">O'quvchi topilmadi.</div>
+    {% endif %}
+  </div>
+  <div class="st-note">«Onlayn» — oxirgi {{ online_min }} daqiqa ichida saytda faol bo'lganlar. Sahifa har 30 soniyada yangilanadi. Eski parol hech qachon ko'rinmaydi, faqat yangisini o'rnatish mumkin.</div>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-copy]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var t = el.getAttribute('data-copy');
+      if (navigator.clipboard) navigator.clipboard.writeText(t);
+      var old = el.textContent; el.textContent = 'Nusxalandi ✓';
+      setTimeout(function(){ el.textContent = old; }, 1200);
+    });
+  });
+  setInterval(function(){
+    var a = document.activeElement;
+    var typing = a && a.tagName === 'INPUT' && a.value;
+    var filled = Array.prototype.some.call(document.querySelectorAll('.st-pw input[name=password]'), function(i){ return i.value; });
+    if (!typing && !filled && !document.hidden) location.reload();
+  }, 30000);
+})();
+</script>
+{% endblock %}
