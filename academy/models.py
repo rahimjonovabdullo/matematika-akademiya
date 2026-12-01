@@ -103,6 +103,8 @@ class Question(models.Model):
         help_text="Faqat SAT testlari uchun: savol qaysi mavzuga tegishli.",
     )
     explanation = models.TextField("Yechim / izoh", blank=True, default="")
+    explanation_image_data = models.BinaryField(null=True, blank=True, editable=False)
+    explanation_image_type = models.CharField(max_length=50, blank=True, default="")
 
     class Meta:
         verbose_name = "Savol"
@@ -115,6 +117,10 @@ class Question(models.Model):
     @property
     def has_image(self):
         return bool(self.image_type)
+
+    @property
+    def has_explanation_image(self):
+        return bool(self.explanation_image_type)
 
     @property
     def is_open(self):
