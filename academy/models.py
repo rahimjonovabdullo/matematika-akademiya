@@ -168,4 +168,84 @@ class Enrollment(models.Model):
 
 
 class QuizAttempt(models.Model):
-    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="attempts",
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="attempts", verbose_name="O'quvchi")
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="attempts", verbose_name="Kurs")
+    score = models.PositiveIntegerField("To'g'ri javoblar soni")
+    total = models.PositiveIntegerField("Jami savollar soni")
+    created_at = models.DateTimeField(auto_now_add=True)
+    answers = models.JSONField("Javoblar", default=dict, blank=True)
+
+    class Meta:
+        verbose_name = "Test natijasi"
+        verbose_name_plural = "Test natijalari"
+        ordering = ["-created_at"]
+
+    @property
+    def percent(self):
+        if not self.total:
+            return 0
+        return round(self.score * 100 / self.total)
+
+    def __str__(self):
+        return f"{self.student.username} — {self.course.title}: {self.score}/{self.total}"
+
+
+class Group(models.Model):
+    """O'qituvchi tomonidan yaratiladigan o'quvchilar guruhi."""
+
+    name = models.CharField("Nomi", max_length=150)
+    course = models.ForeignKey(
+        Course, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="groups", verbose_name="Bog'liq kurs"
+    )
+    members = models.ManyToManyField(
+        User, blank=True, related_name="study_groups", verbose_name="A'zolar"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Guruh"
+        verbose_name_plural = "Guruhlar"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+
+class PaymentSettings(models.Model):
+    """To'lov ma'lumotlari (bitta yozuv). Boshqaruv panelida tahrirlanadi."""
+
+    card_number = models.CharField("Karta raqami", max_length=30, blank=True)
+    card_owner = models.CharField("Karta egasining ism-familiyasi", max_length=100, blank=True)
+    bank_name = models.CharField("Bank nomi (ixtiyoriy)", max_length=60, blank=True)
+    telegram = models.CharField("Telegram manzili (chek yuboriladigan)", max_length=100, blank=True)
+    instructions = models.TextField("Qo'shimcha izoh (ixtiyoriy)", blank=True)
+
+    class Meta:
+        verbose_name = "To'lov sozlamasi"
+        verbose_name_plural = "To'lov sozlamalari"
+
+    def __str__(self):
+        return "To'lov sozlamalari"
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    @property
+    def is_ready(self):
+        return bool(self.card_number.strip() and self.card_owner.strip())
+
+    @property
+    def telegram_handle(self):
+        t = (self.telegram or "").strip()
+        for p in ("https://t.me/", "http://t.me/", "t.me/", "@"):
+            if t.lower().startswith(p):
+                t = t[len(p):]
+        return t.strip("/ ")
+
+    @property
+    def telegram_url(self):
+        h = self.telegram_handle
+        return f"https://t.me/{h}" if h else ""
