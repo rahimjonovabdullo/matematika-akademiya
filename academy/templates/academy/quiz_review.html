@@ -44,6 +44,13 @@
 .rv-edit{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid #e8eae4;background:#fff;color:#16281d;text-decoration:none;font-size:13px;font-weight:800}
 .rv-edit:hover{background:#f8f9f5}
 .rv-edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rv-ex{border:1.5px solid #fde68a;background:#fffbeb;border-radius:16px;overflow:hidden}
+.rv-ex summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 16px;font-weight:800;font-size:14px;color:#92400e;user-select:none}
+.rv-ex summary::-webkit-details-marker{display:none}
+.rv-ex summary::after{content:"▾";margin-left:auto;transition:transform .2s}
+.rv-ex[open] summary::after{transform:rotate(180deg)}
+.rv-ex div{padding:0 16px 14px;font-size:15px;line-height:1.65;color:#1f2937}
+.rv-ex div p{margin:0 0 8px}
 </style>
 
 <div class="rv">
@@ -88,6 +95,12 @@
       <div class="rv-o{% if c.right %} right{% elif c.mine %} wrong{% endif %}"><b>{{ c.letter }}</b><span>{{ c.text }}</span>{% if c.right and c.mine %}<em>{% if other %}O'quvchi javobi{% else %}Sizning javobingiz{% endif %} ✓</em>{% elif c.right %}<em>To'g'ri javob</em>{% elif c.mine %}<em>{% if other %}O'quvchi javobi{% else %}Sizning javobingiz{% endif %}</em>{% endif %}</div>
       {% endfor %}
     </div>
+    {% endif %}
+    {% if r.explanation %}
+    <details class="rv-ex"{% if r.status == 'bad' %} open{% endif %}>
+      <summary>💡 Yechimni ko'rish</summary>
+      <div>{{ r.explanation|linebreaks }}</div>
+    </details>
     {% endif %}
   </div>
   {% endfor %}
