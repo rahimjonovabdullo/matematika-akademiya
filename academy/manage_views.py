@@ -126,6 +126,11 @@ class QuestionForm(forms.Form):
         help_text="Masalan: 15 yoki 3/4 yoki 0.75. Bir nechta to'g'ri yozilish bo'lsa | bilan ajrating: 0.5|1/2. "
                   "Kasr va o'nli yozuv bir xil hisoblanadi.",
     )
+    explanation = forms.CharField(
+        label="Yechim / izoh (ixtiyoriy)", required=False,
+        widget=forms.Textarea(attrs={"rows": 4}),
+        help_text="O'quvchi javoblarni ko'rib chiqayotganda shu yechimni ko'radi. Formulalar uchun $...$ ishlatish mumkin.",
+    )
 
     def clean(self):
         data = super().clean()
@@ -418,6 +423,7 @@ def manage_question_form(request, course_id, pk=None):
                 question.order = cd["order"]
                 is_open = cd.get("qtype") == "open"
                 question.answer_text = cd["open_answer"] if is_open else ""
+                question.explanation = (cd.get("explanation") or "").strip()
                 question.save()
                 if is_open:
                     question.choices.all().delete()
@@ -432,7 +438,8 @@ def manage_question_form(request, course_id, pk=None):
         if question:
             initial = {"text": question.text, "order": question.order, "correct": "1",
                        "qtype": "open" if question.is_open else "choice",
-                       "open_answer": question.answer_text}
+                       "open_answer": question.answer_text,
+                       "explanation": question.explanation}
             for i, c in enumerate(question.choices.order_by("id")[:4], start=1):
                 initial[f"choice{i}"] = c.text
                 if c.is_correct:
