@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 
@@ -18,7 +19,7 @@ class LastSeenMiddleware:
                 now = timezone.now()
                 last = user.last_login
                 if last is None or now - last > timedelta(seconds=60):
-                    type(user).objects.filter(pk=user.pk).update(last_login=now)
+                    get_user_model().objects.filter(pk=user.pk).update(last_login=now)
         except Exception:
             pass  # faollikni yozib bo'lmasa ham sayt ishlayveradi
         return response
