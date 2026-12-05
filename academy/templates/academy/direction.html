@@ -73,3 +73,65 @@
   <div class="dr-hero">
     <span class="dr-tag">{{ y.tag }}</span>
     <h1>{% if qism %}{{ qism_name }}{% else %}{{ y.name }}{% endif %}</h1>
+    <p>{% if qism %}{{ y.name }} yo'nalishi{% else %}{{ y.sub }} Kerakli bo'limni tanlang.{% endif %}</p>
+  </div>
+
+  {% if not qism %}
+  <div class="dr-grid">
+    {% for c in cards %}
+    <a class="dr-sec" style="--i:{{ forloop.counter0 }}" href="{% url 'direction_section' bolim c.code %}">
+      <div class="dr-ic">
+        {% if c.icon == 'video' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+        {% elif c.icon == 'list' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+        {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>{% endif %}
+      </div>
+      <b>{{ c.name }}</b>
+      <p>{{ c.desc }}</p>
+      <div class="dr-foot">
+        <span class="dr-cnt">{% if c.icon == 'video' %}{{ c.count }} ta kurs{% else %}{{ c.count }} ta test{% endif %}</span>
+        <span class="dr-go">→</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <nav class="dr-tabs">
+    {% for t in tabs %}<a class="dr-tab{% if t.code == qism %} on{% endif %}" href="{% url 'direction_section' bolim t.code %}">{{ t.name }}</a>{% endfor %}
+  </nav>
+
+  {% if items %}
+  <div class="dr-list">
+    {% for c in items %}
+    <div class="dr-item" style="--i:{{ forloop.counter0 }}">
+      <div class="dr-top">
+        <span class="dr-kind">{% if qism == 'darslar' %}Video kurs{% else %}Test{% endif %}</span>
+        <span class="dr-price">{% if c.price %}{{ c.price_text }} so'm{% else %}Bepul{% endif %}</span>
+      </div>
+      <div class="dr-title">{{ c.title }}</div>
+      {% if c.description %}<p class="dr-desc">{{ c.description|truncatechars:110 }}</p>{% endif %}
+      {% if qism == 'darslar' %}
+      <div class="dr-stats two">
+        <div class="dr-stat"><b>{{ c.lessons_count }}</b><small>Dars</small></div>
+        <div class="dr-stat"><b>{% if c.price %}Pullik{% else %}Bepul{% endif %}</b><small>Kirish</small></div>
+      </div>
+      <a class="dr-btn" href="{% url 'course_detail' c.slug %}">Kirish →</a>
+      {% else %}
+      <div class="dr-stats">
+        <div class="dr-stat"><b>{{ c.participants }}</b><small>Ishtirokchi</small></div>
+        <div class="dr-stat"><b>{% if c.duration_minutes %}{{ c.duration_minutes }}{% else %}—{% endif %}</b><small>Daqiqa</small></div>
+        <div class="dr-stat"><b>{{ c.questions_count }}</b><small>Savol</small></div>
+      </div>
+      <div class="dr-acts">
+        {% if c.done and qism == 'mavzu' %}<a class="dr-btn dr-mk" href="{% url 'test_mistakes' c.slug %}">❗ Xatolarim</a>{% endif %}
+        <a class="dr-btn" href="{% url 'course_detail' c.slug %}">{% if c.done %}Qayta ishlash →{% else %}Boshlash →{% endif %}</a>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="dr-empty"><b>Bu bo'limda hozircha {% if qism == 'darslar' %}kurs{% else %}test{% endif %} yo'q</b>Tez orada qo'shiladi.</div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
