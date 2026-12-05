@@ -10,6 +10,7 @@
     <div class="mg-actions">
       <a class="mg-btn mg-btn-line mg-btn-sm" href="{% url info.list_url %}">← {{ info.plural }}</a>
       <a class="mg-btn mg-btn-line mg-btn-sm" href="{% url 'manage_bulk_questions' course.pk %}">Ommaviy qo'shish</a>
+      <a class="mg-btn mg-btn-line mg-btn-sm" href="{% url 'manage_bulk_solutions' course.pk %}">💡 Yechimlarni ommaviy yuklash</a>
       <a class="mg-add" href="{% url 'manage_question_new' course.pk %}">+ Yangi savol</a>
     </div>
   </div>
@@ -32,6 +33,7 @@
         <small style="color:#e5173f">Javob variantlari yo'q. Tahrirlab qo'shing.</small>
         {% endfor %}
         {% endif %}
+        {% if q.explanation or q.has_explanation_image %}<small style="color:#92400e;font-weight:800">💡 Yechim bor{% if q.has_explanation_image %} (rasm bilan){% endif %}</small>{% endif %}
       </div>
       <div class="mg-actions">
         <a class="mg-btn mg-btn-line mg-btn-sm" href="{% url 'manage_question_image' course.pk q.pk %}">{% if q.has_image %}Rasmni almashtirish{% else %}Rasm{% endif %}</a>
