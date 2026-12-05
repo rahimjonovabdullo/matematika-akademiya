@@ -27,6 +27,7 @@ urlpatterns = [
     path("kurs/<slug:slug>/test/", views.take_quiz, name="take_quiz"),
     path("natija/<int:attempt_id>/", views.quiz_result, name="quiz_result"),
     path("savol-rasm/<int:pk>/", image_views.question_image, name="question_image"),
+    path("yechim-rasm/<int:pk>/", image_views.explanation_image, name="explanation_image"),
 
     # Boshqaruv paneli (faqat admin uchun)
     path("boshqaruv/", manage_views.manage_courses, name="manage_courses"),
@@ -53,5 +54,6 @@ urlpatterns = [
     path("boshqaruv/kurs/<int:course_id>/testlar/ommaviy/", bulk_views.manage_bulk_questions, name="manage_bulk_questions"),
     path("boshqaruv/kurs/<int:course_id>/testlar/<int:pk>/", manage_views.manage_question_form, name="manage_question_edit"),
     path("boshqaruv/kurs/<int:course_id>/testlar/<int:pk>/rasm/", image_views.manage_question_image, name="manage_question_image"),
+    path("boshqaruv/kurs/<int:course_id>/testlar/<int:pk>/yechim-rasm/", image_views.manage_explanation_image, name="manage_explanation_image"),
     path("boshqaruv/kurs/<int:course_id>/testlar/<int:pk>/ochirish/", manage_views.manage_question_delete, name="manage_question_delete"),
 ]
