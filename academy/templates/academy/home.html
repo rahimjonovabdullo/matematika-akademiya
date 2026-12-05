@@ -16,7 +16,7 @@
 .hx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:1200px}
 .hx-card{--c1:#d5f24c;--c2:#3fa34d;--bg1:#0f2a17;--bg2:#1d5a2c;--mx:50%;--my:30%;
   position:relative;display:flex;flex-direction:column;min-height:300px;padding:3px;border-radius:28px;text-decoration:none;color:#fff;
-  transform-style:preserve-3d;transition:transform .25s ease,box-shadow .3s;animation:hxUp .7s both;animation-delay:calc(var(--i) * .12s + .1s);
+  transform-style:preserve-3d;transition:transform .3s ease,box-shadow .3s;animation:hxUp .7s backwards;animation-delay:calc(var(--i) * .12s + .1s);
   box-shadow:0 18px 40px -12px rgba(15,35,24,.35)}
 .hx-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;
   background:conic-gradient(from var(--hxa),transparent 0 60%,var(--c1) 75%,#fff 80%,var(--c1) 85%,transparent 100%);
@@ -30,7 +30,7 @@
 .hx-card.ms{--c1:#6ee7b7;--c2:rgba(52,211,153,.45);--bg1:#04261a;--bg2:#0f7a4f}
 .hx-card.at{--c1:#fda4af;--c2:rgba(251,113,133,.45);--bg1:#2e0512;--bg2:#9f1239}
 .hx-card.st{--c1:#93c5fd;--c2:rgba(90,160,245,.55);--bg1:#0d1840;--bg2:#24449a}
-.hx-card:hover{box-shadow:0 30px 60px -14px rgba(15,35,24,.5)}
+.hx-card:hover{transform:scale(1.035);box-shadow:0 30px 60px -14px rgba(15,35,24,.5);z-index:2}
 .hx-card.on::before{opacity:1;animation-duration:2.5s}
 .hx-card.on .hx-in{box-shadow:inset 0 0 0 2px var(--c1)}
 
@@ -130,25 +130,3 @@
       <span class="go">Batafsil <span>→</span></span>
     </a>
     {% endfor %}
-  </div>
-  {% elif bolim %}
-  <div class="hm-sec"><h2>Kurslar</h2><a href="{% url 'home' %}">← Barcha yo'nalishlar</a></div>
-  <div class="hm-empty">
-    <div class="ic">∑</div>
-    <b>Bu yo'nalishda hozircha kurs yo'q</b>
-    <p>Yangi kurslar tez orada qo'shiladi. Hozircha testlarni yechib ko'ring.</p>
-    <a href="{% url 'tests_list' %}?bolim={{ bolim }}">Testlarga o'tish →</a>
-  </div>
-  {% endif %}
-
-  {% if not bolim %}
-  <div class="hm-sec"><h2>Qanday ishlaydi</h2></div>
-  <div class="hm-steps">
-    <div class="hm-step"><em>1</em><b>Ro'yxatdan o'ting</b><p>Bir daqiqada hisob oching, ism va parolingiz yetarli.</p></div>
-    <div class="hm-step"><em>2</em><b>Dars yoki test tanlang</b><p>Video darslarni ko'ring yoki o'zingizni testda sinab ko'ring.</p></div>
-    <div class="hm-step"><em>3</em><b>Reytingda ko'tariling</b><p>O'zlashtirish foizingizni kuzating va liderlar jadvalida yuqoriga chiqing.</p></div>
-  </div>
-  {% endif %}
-</div>
-
-{% endblock %}
