@@ -27,7 +27,44 @@
       <a class="mg-btn mg-btn-line" href="{% url 'manage_questions' course.pk %}">Bekor qilish</a>
     </div>
   </form>
+
+  {% if question %}
+  <div class="mg-form ye-box">
+    <label class="ye-h">🖼 Yechim rasmi (ixtiyoriy)</label>
+    <small class="ye-note">O'quvchi javoblarni ko'rib chiqayotganda yechim matni bilan birga shu rasm ham chiqadi. PNG, JPG yoki WEBP, 2 MB gacha.</small>
+    {% if question.has_explanation_image %}
+    <img class="ye-img" src="{% url 'explanation_image' question.pk %}?v={% now 'U' %}" alt="Yechim rasmi">
+    <form method="post" action="{% url 'manage_explanation_image' course.pk question.pk %}" onsubmit="return confirm('Yechim rasmi o\'chirilsinmi?')">
+      {% csrf_token %}<input type="hidden" name="action" value="delete">
+      <button class="mg-btn mg-btn-line ye-del" type="submit">Rasmni o'chirish</button>
+    </form>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" action="{% url 'manage_explanation_image' course.pk question.pk %}">
+      {% csrf_token %}
+      <input class="ye-file" type="file" name="explanation_image" accept="image/png,image/jpeg,image/webp,image/gif" required onchange="yePrev(this)">
+      <img id="yePv" class="ye-img" style="display:none" alt="">
+      <button class="mg-btn" type="submit">{% if question.has_explanation_image %}Rasmni almashtirish{% else %}Rasmni yuklash{% endif %}</button>
+    </form>
+  </div>
+  {% else %}
+  <small style="display:block;color:#6b7580;margin-top:14px">Yechim rasmini savolni saqlagandan keyin, "Tahrirlash" orqali qo'shasiz.</small>
+  {% endif %}
 </div>
+<style>
+  .ye-box { margin-top: 18px; }
+  .ye-h { display: block; font-weight: 800; margin-bottom: 4px; }
+  .ye-note { display: block; color: #6b7580; margin-bottom: 12px; }
+  .ye-img { display: block; max-width: 100%; max-height: 420px; border: 1px solid #e0e4d8; border-radius: 14px; margin: 10px 0; background: #fff; }
+  .ye-file { display: block; width: 100%; box-sizing: border-box; padding: 18px; border: 2px dashed #c9d3b4; border-radius: 16px; background: #fafdf0; margin-bottom: 12px; cursor: pointer; }
+  .ye-del { margin-bottom: 14px; color: #e5173f; }
+</style>
+<script>
+function yePrev(inp) {
+  var pv = document.getElementById('yePv');
+  if (inp.files && inp.files[0]) { pv.src = URL.createObjectURL(inp.files[0]); pv.style.display = 'block'; }
+  else { pv.style.display = 'none'; }
+}
+</script>
 <script>
 (function () {
   var form = document.getElementById('qForm');
