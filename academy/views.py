@@ -215,7 +215,8 @@ def quiz_result(request, attempt_id):
 
 def tests_list(request):
     # Faqat "Testlar" bo'limida yaratilganlar chiqadi; kurslar bu yerda ko'rinmaydi.
-    courses = Course.objects.filter(is_published=True, kind="test", parent__isnull=True)
+    # Mavzu bo'yicha testlar bu yerda chiqmaydi (ular yo'nalish ichidagi alohida bo'limda)
+    courses = Course.objects.filter(is_published=True, kind="test", parent__isnull=True).exclude(section="mavzu")
     bolim = request.GET.get("bolim", "")
     if bolim in ("milliy", "attestatsiya", "sat"):
         courses = courses.filter(category=bolim)
