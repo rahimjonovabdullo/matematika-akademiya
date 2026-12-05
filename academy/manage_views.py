@@ -51,10 +51,11 @@ class CourseForm(forms.ModelForm):
 
     class Meta:
         model = Course
-        fields = ["title", "category", "parent", "description", "price", "duration_minutes", "is_published"]
+        fields = ["title", "category", "section", "parent", "description", "price", "duration_minutes", "is_published"]
         labels = {
             "title": "Nomi",
             "category": "Toifa (qaysi bo'limda ko'rinadi)",
+            "section": "Test turi (yo'nalish ichida qaysi bo'limda chiqadi)",
             "parent": "Qaysi kursga tegishli (ixtiyoriy)",
             "description": "Qisqacha tavsif",
             "duration_minutes": "Test davomiyligi (daqiqa)",
@@ -273,6 +274,7 @@ def _form_view(request, pk, kind):
         if kind == "kurs":
             form.fields.pop("duration_minutes", None)
             form.fields.pop("parent", None)
+            form.fields.pop("section", None)
         if form.is_valid():
             obj = form.save(commit=False)
             obj.kind = kind
@@ -288,6 +290,7 @@ def _form_view(request, pk, kind):
         if kind == "kurs":
             form.fields.pop("duration_minutes", None)
             form.fields.pop("parent", None)
+            form.fields.pop("section", None)
     return render(
         request,
         "academy/manage/course_form.html",
