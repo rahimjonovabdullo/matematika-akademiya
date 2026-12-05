@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Xatolarim — {{ course.title }}{% endblock %}
+{% block content %}
+<style>
+.mk{max-width:860px;margin:0 auto;padding:6px 0 40px;display:grid;gap:16px;align-content:start}
+.mk-c{background:#fff;border:1px solid #e8eae4;border-radius:26px;padding:22px 26px;box-shadow:0 6px 24px rgba(22,40,29,.05)}
+.mk-head h1{margin:0 0 6px;font-size:28px}
+.mk-sub{color:#64748b;font-size:14px;margin:0 0 14px}
+.mk-stats{display:flex;gap:10px;flex-wrap:wrap}
+.mk-stat{background:#f8f9f5;border:1px solid #eef0ea;border-radius:16px;padding:10px 16px;font-size:13px;color:#64748b;font-weight:700}
+.mk-stat b{display:block;font-size:22px;color:#111827}
+.mk-stat.bad b{color:#a3102b}.mk-stat.ok b{color:#1b8a4b}
+.mk-back{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 18px;border-radius:999px;border:1px solid #e8eae4;background:#fff;color:#16281d;font-weight:800;font-size:14px;text-decoration:none}
+.mk-q{display:grid;gap:12px;transition:border-color .2s,background .2s}
+.mk-q.done{border-color:#b8e6c8;background:#fbfefc}
+.mk-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mk-n{width:34px;height:34px;border-radius:50%;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.mk-tag{font-weight:800;font-size:12px;border-radius:999px;padding:5px 12px}
+.mk-tag.bad{background:#ffe9ed;color:#a3102b}
+.mk-tag.skip{background:#f1f5f9;color:#475569}
+.mk-tag.fixed{background:#e3f6ea;color:#1b8a4b}
+.mk-p{font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1.65;color:#111827;border-left:3px solid #e2e8f0;padding-left:14px;margin:0}
+.mk-s{font-size:15.5px;line-height:1.55;font-weight:600;margin:0;color:#111827}
+.mk-img{max-width:100%;border:1px solid #e8eae4;border-radius:12px}
+.mk-ch{display:grid;gap:8px}
+.mk-o{display:flex;gap:12px;align-items:flex-start;border:1.5px solid #e2e8f0;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.45;cursor:pointer;transition:border-color .15s,background .15s}
+.mk-o:hover{border-color:#94a3b8}
+.mk-o input{display:none}
+.mk-o b{width:26px;height:26px;border-radius:50%;border:1.5px solid #94a3b8;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.mk-o.sel{border-color:#16281d;background:#f6f7f4}
+.mk-o.sel b{background:#16281d;border-color:#16281d;color:#fff}
+.mk-o.right{border-color:#1b8a4b;background:#f0fbf4}
+.mk-o.right b{background:#1b8a4b;border-color:#1b8a4b;color:#fff}
+.mk-o.wrong{border-color:#e5173f;background:#fff5f7}
+.mk-o.wrong b{background:#e5173f;border-color:#e5173f;color:#fff}
+.mk-in{width:100%;max-width:260px;box-sizing:border-box;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:14px;font:inherit;font-size:16px}
+.mk-in:focus{outline:none;border-color:#16281d}
+.mk-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mk-btn{padding:11px 22px;border-radius:999px;border:0;background:#d3f24a;color:#16281d;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.mk-btn.line{background:#fff;border:1px solid #e8eae4}
+.mk-btn[disabled]{opacity:.5;cursor:default}
+.mk-msg{font-weight:800;font-size:14px}
+.mk-msg.ok{color:#1b8a4b}.mk-msg.bad{color:#a3102b}
+.mk-ex{border:1.5px solid #fde68a;background:#fffbeb;border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.65;color:#1f2937}
+.mk-ex h4{margin:0 0 6px;color:#92400e;font-size:14px}
+.mk-ex img{display:block;max-width:100%;border-radius:12px;border:1px solid #eadfb0;background:#fff;margin-top:10px}
+.mk-ans{font-weight:800;color:#1b8a4b}
+.mk-empty{text-align:center;padding:40px 20px}
+.mk-empty b{display:block;font-size:22px;margin-bottom:6px}
+.mk [hidden]{display:none!important}
+</style>
+
+<div class="mk">
+  <div class="mk-c mk-head">
+    <h1>❗ Xatolarim</h1>
+    <p class="mk-sub">{{ course.title }} · oxirgi urinish: {{ attempt.created_at|date:"d.m.Y, H:i" }} · natija: {{ attempt.score }} / {{ attempt.total }}</p>
+    <div class="mk-stats">
+      <div class="mk-stat bad">Xato<b>{{ n_bad }}</b></div>
+      <div class="mk-stat">Tashlab ketilgan<b>{{ n_skip }}</b></div>
+      <div class="mk-stat ok">Tuzatildi<b id="mkFixed">0</b></div>
+    </div>
+    <p class="mk-sub" style="margin:12px 0 0">Savollarni qayta yeching. Bu mashq — test natijangiz o'zgarmaydi.</p>
+    <a class="mk-back" href="{{ back }}">← Orqaga</a>
+  </div>
+
+  {% for r in rows %}
+  <div class="mk-c mk-q" data-id="{{ r.id }}" data-open="{% if r.open %}1{% else %}0{% endif %}">
+    <div class="mk-h">
+      <span class="mk-n">{{ r.n }}</span>
+      <span class="mk-tag {% if r.skipped %}skip{% else %}bad{% endif %}">{% if r.skipped %}Tashlab ketilgan{% else %}Xato{% endif %}</span>
+    </div>
+    {% if r.passage %}<p class="mk-p">{{ r.passage }}</p>{% endif %}
+    {% if r.img %}<img class="mk-img" src="{% url 'question_image' r.id %}" alt="Savol rasmi" loading="lazy">{% endif %}
+    <p class="mk-s">{{ r.stem }}</p>
+    {% if r.open %}
+    <input class="mk-in" type="text" placeholder="Javobingizni yozing" autocomplete="off">
+    {% else %}
+    <div class="mk-ch">
+      {% for c in r.choices %}
+      <label class="mk-o" data-letter="{{ c.letter }}"><input type="radio" name="q{{ r.id }}" value="{{ c.id }}"><b>{{ c.letter }}</b><span>{{ c.text }}</span></label>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="mk-act">
+      <button type="button" class="mk-btn mk-check">Tekshirish</button>
+      <button type="button" class="mk-btn line mk-reveal">Javobni ko'rish</button>
+      <span class="mk-msg"></span>
+    </div>
+    <div class="mk-ex" hidden></div>
+  </div>
+  {% empty %}
+  <div class="mk-c mk-empty"><b>🎉 Xato yo'q!</b>Bu testdagi barcha savollarga to'g'ri javob bergansiz.</div>
+  {% endfor %}
+</div>
+
+<script>
+(function () {
+  var csrf = '{{ csrf_token }}';
+  var fixed = 0, fixedEl = document.getElementById('mkFixed');
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function render(el) {
+    if (window.renderMathInElement) {
+      renderMathInElement(el, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false});
+    }
+  }
+
+  document.querySelectorAll('.mk-q').forEach(function (card) {
+    var isOpen = card.getAttribute('data-open') === '1';
+    var msg = card.querySelector('.mk-msg'), ex = card.querySelector('.mk-ex');
+    var check = card.querySelector('.mk-check'), reveal = card.querySelector('.mk-reveal');
+    var done = false;
+
+    card.querySelectorAll('.mk-o').forEach(function (o) {
+      o.addEventListener('click', function () {
+        if (done) return;
+        card.querySelectorAll('.mk-o').forEach(function (x) { x.classList.remove('sel', 'wrong'); });
+        o.classList.add('sel');
+        msg.textContent = '';
+      });
+    });
+
+    function value() {
+      if (isOpen) return card.querySelector('.mk-in').value.trim();
+      var r = card.querySelector('input[type=radio]:checked');
+      return r ? r.value : '';
+    }
+
+    function send(isReveal) {
+      var v = value();
+      if (!isReveal && !v) { msg.className = 'mk-msg bad'; msg.textContent = 'Avval javobni tanlang yoki yozing.'; return; }
+      var body = 'answer=' + encodeURIComponent(v) + (isReveal ? '&reveal=1' : '');
+      check.disabled = reveal.disabled = true;
+      fetch('{% url "check_mistake" 0 %}'.replace('/0/', '/' + card.getAttribute('data-id') + '/'), {
+        method: 'POST', credentials: 'same-origin',
+        headers: {'X-CSRFToken': csrf, 'Content-Type': 'application/x-www-form-urlencoded'},
+        body: body
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.ok) {
+          done = true;
+          card.classList.add('done');
+          var tag = card.querySelector('.mk-tag'); tag.className = 'mk-tag fixed'; tag.textContent = '✓ Tuzatildi';
+          msg.className = 'mk-msg ok'; msg.textContent = "✅ To'g'ri!";
+          fixed++; fixedEl.textContent = fixed;
+          card.querySelectorAll('.mk-o.sel').forEach(function (o) { o.classList.add('right'); });
+          check.hidden = reveal.hidden = true;
+        } else if (isReveal) {
+          done = true;
+          msg.className = 'mk-msg bad'; msg.innerHTML = "To'g'ri javob: <span class='mk-ans'>" + esc(d.correct) + '</span>';
+          card.querySelectorAll('.mk-o').forEach(function (o) { if (o.getAttribute('data-letter') === d.correct) o.classList.add('right'); });
+          check.hidden = reveal.hidden = true;
+        } else {
+          msg.className = 'mk-msg bad'; msg.textContent = '❌ Xato. Yana urinib ko\'ring.';
+          card.querySelectorAll('.mk-o.sel').forEach(function (o) { o.classList.add('wrong'); });
+          check.disabled = reveal.disabled = false;
+        }
+        if (d.explanation || d.explanation_img) {
+          var h = '<h4>💡 Yechim</h4>';
+          if (d.explanation) h += '<div>' + esc(d.explanation).replace(/\n/g, '<br>') + '</div>';
+          if (d.explanation_img) h += '<img src="' + d.explanation_img + '" alt="Yechim rasmi">';
+          ex.innerHTML = h; ex.hidden = false; render(ex);
+        }
+      }).catch(function () {
+        msg.className = 'mk-msg bad'; msg.textContent = 'Internet bilan muammo. Qayta urinib ko\'ring.';
+        check.disabled = reveal.disabled = false;
+      });
+    }
+
+    check.addEventListener('click', function () { send(false); });
+    reveal.addEventListener('click', function () { send(true); });
+    var inp = card.querySelector('.mk-in');
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(false); } });
+  });
+})();
+</script>
+{% endblock %}
