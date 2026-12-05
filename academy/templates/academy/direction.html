@@ -75,4 +75,124 @@
 .dr-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .dr-kind{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c1)}
 .dr-price{background:#d3f24a;color:#16281d;font-weight:800;font-size:12.5px;padding:6px 13px;border-radius:999px;white-space:nowrap}
-.dr-title{position:relative;font-size:20px;font-weight:800;line-height:1.2;letter-sp
+.dr-title{position:relative;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;word-break:break-word}
+.dr-done{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff}
+.dr-body{display:flex;flex-direction:column;gap:14px;flex:1;padding:18px 22px 20px}
+.dr-desc{margin:0;color:#6b7580;font-size:14px;line-height:1.5}
+.dr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dr-stats.two{grid-template-columns:repeat(2,1fr)}
+.dr-stat{background:#f6f7f4;border:1px solid #eef0ea;border-radius:16px;padding:12px 6px;text-align:center}
+.dr-stat b{display:block;font-size:22px;font-weight:800;color:#16281d}
+.dr-stat small{color:#6b7580;font-weight:700;font-size:12px}
+.dr-acts{margin-top:auto;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dr-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;background:linear-gradient(140deg,var(--bg1),var(--bg2));color:#fff;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 8px 20px -8px var(--bg2);transition:transform .15s}
+.dr-btn:hover{transform:translateY(-2px)}
+.dr-btn.dr-mk{background:#fff;color:#a3102b;border:1.5px solid #ffc7d1;box-shadow:none}
+.dr-btn.dr-mk:hover{background:#fff5f7}
+.dr-empty{background:#fff;border:1.5px dashed #cfd4c6;border-radius:26px;padding:56px 20px;text-align:center;color:#6b7580;animation:drUp .5s both}
+.dr-empty .e{width:70px;height:70px;margin:0 auto 14px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#fff;background:linear-gradient(140deg,var(--bg1),var(--bg2))}
+.dr-empty b{display:block;color:#16281d;font-size:19px;margin-bottom:6px}
+
+@keyframes drSpin{to{--dra:360deg}}
+@keyframes drUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes drFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(5deg)}}
+@keyframes drPulse{0%,100%{box-shadow:0 0 0 4px rgba(255,255,255,.12)}50%{box-shadow:0 0 0 8px rgba(255,255,255,.03)}}
+@media (max-width:900px){.dr-grid{grid-template-columns:1fr}.dr-sec{min-height:0}.dr-hero{padding:24px}.dr-big{font-size:170px}}
+@media (prefers-reduced-motion:reduce){.dr *,.dr *::before,.dr *::after{animation:none!important}}
+</style>
+
+{% if bolim == 'milliy' %}{% firstof '∑' as sym %}{% elif bolim == 'attestatsiya' %}{% firstof 'π' as sym %}{% else %}{% firstof '∫' as sym %}{% endif %}
+<div class="dr {{ y.cls }}">
+  <div class="dr-crumb">
+    <a href="{% url 'home' %}">Bosh sahifa</a><span>›</span>
+    {% if qism %}<a href="{% url 'direction' bolim %}">{{ y.name }}</a><span>›</span><span>{{ qism_name }}</span>{% else %}<span>{{ y.name }}</span>{% endif %}
+  </div>
+
+  <div class="dr-hero">
+    <span class="dr-big">{{ sym }}</span>
+    {% if bolim == 'milliy' %}<span class="dr-fl a">x²+y²</span><span class="dr-fl b">√x</span><span class="dr-fl c">log₂8</span>
+    {% elif bolim == 'attestatsiya' %}<span class="dr-fl a">sin²α</span><span class="dr-fl b">a·b</span><span class="dr-fl c">∞</span>
+    {% else %}<span class="dr-fl a">f(x)</span><span class="dr-fl b">y=mx+b</span><span class="dr-fl c">1600</span>{% endif %}
+    <span class="dr-tag"><i></i>{{ y.tag }}</span>
+    <h1>{% if qism %}{{ qism_name }}{% else %}{{ y.name }}{% endif %}</h1>
+    <p>{% if qism %}{{ y.name }} yo'nalishi · kerakli {% if qism == 'darslar' %}kursni{% else %}testni{% endif %} tanlang.{% else %}{{ y.sub }} Kerakli bo'limni tanlang.{% endif %}</p>
+    {% if not qism %}
+    <div class="dr-chips">
+      {% for c in cards %}<span class="dr-chip"><b>{{ c.count }}</b>{% if c.icon == 'video' %}ta kurs{% elif c.icon == 'list' %}ta mavzu testi{% else %}ta to'liq test{% endif %}</span>{% endfor %}
+    </div>
+    {% else %}
+    <div class="dr-chips"><span class="dr-chip"><b>{{ items|length }}</b>{% if qism == 'darslar' %}ta kurs{% else %}ta test{% endif %}</span></div>
+    {% endif %}
+  </div>
+
+  {% if not qism %}
+  <div class="dr-grid">
+    {% for c in cards %}
+    <a class="dr-sec" style="--i:{{ forloop.counter0 }}" href="{% url 'direction_section' bolim c.code %}">
+      <div class="dr-in">
+        <span class="dr-num">0{{ forloop.counter }}</span>
+        <div class="dr-ic">
+          {% if c.icon == 'video' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+          {% elif c.icon == 'list' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+          {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>{% endif %}
+        </div>
+        <b>{{ c.name }}</b>
+        <p>{{ c.desc }}</p>
+        <div class="dr-foot">
+          <span class="dr-cnt"><em>{{ c.count }}</em>{% if c.icon == 'video' %}ta kurs{% else %}ta test{% endif %}</span>
+          <span class="dr-go">Kirish <i>→</i></span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <nav class="dr-tabs">
+    {% for t in tabs %}<a class="dr-tab{% if t.code == qism %} on{% endif %}" href="{% url 'direction_section' bolim t.code %}">
+      {% if t.code == 'darslar' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+      {% elif t.code == 'mavzu' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+      {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>{% endif %}{{ t.name }}</a>{% endfor %}
+  </nav>
+
+  {% if items %}
+  <div class="dr-list">
+    {% for c in items %}
+    <div class="dr-item" style="--i:{{ forloop.counter0 }}">
+      <div class="dr-cap" data-sym="{{ sym }}">
+        <div class="dr-top">
+          <span class="dr-kind">{% if qism == 'darslar' %}Video kurs{% elif qism == 'mavzu' %}Mavzu testi{% else %}To'liq test{% endif %}</span>
+          <span class="dr-price">{% if c.price %}{{ c.price_text }} so'm{% else %}Bepul{% endif %}</span>
+        </div>
+        <div class="dr-title">{{ c.title }}</div>
+        {% if c.done %}<span class="dr-done">✓ Ishlangan</span>{% endif %}
+      </div>
+      <div class="dr-body">
+        {% if c.description %}<p class="dr-desc">{{ c.description|truncatechars:110 }}</p>{% endif %}
+        {% if qism == 'darslar' %}
+        <div class="dr-stats two">
+          <div class="dr-stat"><b>{{ c.lessons_count }}</b><small>Dars</small></div>
+          <div class="dr-stat"><b>{% if c.price %}Pullik{% else %}Bepul{% endif %}</b><small>Kirish</small></div>
+        </div>
+        <div class="dr-acts"><a class="dr-btn" href="{% url 'course_detail' c.slug %}">Kirish →</a></div>
+        {% else %}
+        <div class="dr-stats">
+          <div class="dr-stat"><b>{{ c.participants }}</b><small>Ishtirokchi</small></div>
+          <div class="dr-stat"><b>{% if c.duration_minutes %}{{ c.duration_minutes }}{% else %}—{% endif %}</b><small>Daqiqa</small></div>
+          <div class="dr-stat"><b>{{ c.questions_count }}</b><small>Savol</small></div>
+        </div>
+        <div class="dr-acts">
+          {% if c.done and qism == 'mavzu' %}<a class="dr-btn dr-mk" href="{% url 'test_mistakes' c.slug %}">❗ Xatolarim</a>{% endif %}
+          <a class="dr-btn" href="{% url 'course_detail' c.slug %}">{% if c.done %}Qayta ishlash →{% else %}Boshlash →{% endif %}</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="dr-empty"><div class="e">{{ sym }}</div><b>Bu bo'limda hozircha {% if qism == 'darslar' %}kurs{% else %}test{% endif %} yo'q</b>Tez orada qo'shiladi.</div>
+  {% endif %}
+  {% endif %}
+</div>
+
+{% endblock %}
