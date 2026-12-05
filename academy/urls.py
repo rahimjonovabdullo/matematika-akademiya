@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import backup_views, bot_views, bulk_views, image_views, manage_views, payment_views, results_admin_views, students_views, views
+from . import backup_views, bot_views, bulk_views, image_views, manage_views, payment_views, results_admin_views, solution_bulk_views, students_views, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -52,6 +52,7 @@ urlpatterns = [
     path("boshqaruv/kurs/<int:course_id>/testlar/", manage_views.manage_questions, name="manage_questions"),
     path("boshqaruv/kurs/<int:course_id>/testlar/yangi/", manage_views.manage_question_form, name="manage_question_new"),
     path("boshqaruv/kurs/<int:course_id>/testlar/ommaviy/", bulk_views.manage_bulk_questions, name="manage_bulk_questions"),
+    path("boshqaruv/kurs/<int:course_id>/testlar/yechimlar/", solution_bulk_views.manage_bulk_solutions, name="manage_bulk_solutions"),
     path("boshqaruv/kurs/<int:course_id>/testlar/<int:pk>/", manage_views.manage_question_form, name="manage_question_edit"),
     path("boshqaruv/kurs/<int:course_id>/testlar/<int:pk>/rasm/", image_views.manage_question_image, name="manage_question_image"),
     path("boshqaruv/kurs/<int:course_id>/testlar/<int:pk>/yechim-rasm/", image_views.manage_explanation_image, name="manage_explanation_image"),
