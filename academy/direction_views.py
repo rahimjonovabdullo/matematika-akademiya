@@ -62,8 +62,13 @@ def direction(request, bolim, qism=""):
         rows = QuizAttempt.objects.filter(course__in=items).values_list("course_id").annotate(
             n=Count("student", distinct=True))
         part = {cid: n for cid, n in rows}
+        done = set()
+        if request.user.is_authenticated:
+            done = set(QuizAttempt.objects.filter(student=request.user, course__in=items)
+                       .values_list("course_id", flat=True))
         for c in items:
             c.participants = part.get(c.id, 0)
+            c.done = c.id in done  # o'quvchi bu testni ishlaganmi ("Xatolarim" tugmasi uchun)
     tabs = [{"code": code, "name": y["names"][code]} for code, _d, _i in QISMLAR]
     return render(request, "academy/direction.html", {
         "bolim": bolim, "y": y, "qism": qism, "qism_name": y["names"][qism],
