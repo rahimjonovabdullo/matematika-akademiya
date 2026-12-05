@@ -2,68 +2,106 @@
 {% block title %}{% if qism %}{{ qism_name }} — {% endif %}{{ y.name }} — Matematika Akademiya{% endblock %}
 {% block content %}
 <style>
-.dr{--c1:#93c5fd;--bg1:#0d1840;--bg2:#24449a}
-.dr.ms{--c1:#6ee7b7;--bg1:#04261a;--bg2:#0f7a4f}
-.dr.at{--c1:#fda4af;--bg1:#2e0512;--bg2:#9f1239}
-.dr.st{--c1:#93c5fd;--bg1:#0d1840;--bg2:#24449a}
-.dr-crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700;color:#6b7580;margin:0 0 14px}
+@property --dra{syntax:'<angle>';initial-value:0deg;inherits:false}
+.dr{--c1:#93c5fd;--c2:rgba(90,160,245,.55);--bg1:#0d1840;--bg2:#24449a}
+.dr.ms{--c1:#6ee7b7;--c2:rgba(52,211,153,.45);--bg1:#04261a;--bg2:#0f7a4f}
+.dr.at{--c1:#fda4af;--c2:rgba(251,113,133,.45);--bg1:#2e0512;--bg2:#9f1239}
+.dr.st{--c1:#93c5fd;--c2:rgba(90,160,245,.55);--bg1:#0d1840;--bg2:#24449a}
+
+.dr-crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700;color:#6b7580;margin:0 0 14px;animation:drUp .4s both}
 .dr-crumb a{color:#16281d;text-decoration:none}
 .dr-crumb a:hover{text-decoration:underline}
-.dr-hero{position:relative;overflow:hidden;border-radius:28px;padding:28px 30px;color:#fff;margin-bottom:22px;
-  background:radial-gradient(500px 260px at 100% 0,rgba(255,255,255,.14),transparent 60%),linear-gradient(140deg,var(--bg1),var(--bg2));
-  box-shadow:0 18px 40px -16px rgba(15,35,24,.45);animation:drUp .5s both}
-.dr-hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:26px 26px;-webkit-mask:radial-gradient(circle at 85% 20%,#000,transparent 70%);mask:radial-gradient(circle at 85% 20%,#000,transparent 70%)}
-.dr-tag{position:relative;display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:var(--c1)}
-.dr-hero h1{position:relative;margin:12px 0 6px;font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.02em}
-.dr-hero p{position:relative;margin:0;color:rgba(255,255,255,.82);font-size:15px}
 
-.dr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.dr-sec{position:relative;display:flex;flex-direction:column;gap:12px;min-height:220px;padding:24px;border-radius:26px;background:#fff;border:1px solid #e8eae4;
-  text-decoration:none;color:#16281d;box-shadow:0 6px 22px rgba(22,40,29,.06);transition:transform .2s,box-shadow .2s,border-color .2s;animation:drUp .55s both;animation-delay:calc(var(--i) * .1s + .1s);overflow:hidden}
-.dr-sec::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:var(--c1);opacity:.18;transition:transform .35s}
-.dr-sec:hover{transform:translateY(-4px);box-shadow:0 18px 40px -12px rgba(15,35,24,.25);border-color:var(--c1)}
-.dr-sec:hover::after{transform:scale(1.25)}
-.dr-ic{position:relative;z-index:1;width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(140deg,var(--bg1),var(--bg2));box-shadow:0 10px 24px -8px var(--bg2)}
-.dr-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dr-sec b{position:relative;z-index:1;font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
-.dr-sec p{position:relative;z-index:1;margin:0;color:#6b7580;font-size:14px;line-height:1.5}
-.dr-foot{position:relative;z-index:1;margin-top:auto;display:flex;align-items:center;justify-content:space-between}
-.dr-cnt{font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;background:#f3f4f0;color:#4a5561}
-.dr-go{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#16281d;color:#fff;font-size:18px;transition:transform .2s}
-.dr-sec:hover .dr-go{transform:translateX(4px)}
+/* ---- Hero ---- */
+.dr-hero{position:relative;overflow:hidden;border-radius:32px;padding:34px 36px;color:#fff;margin-bottom:26px;isolation:isolate;
+  background:radial-gradient(600px 320px at 100% 0,var(--c2),transparent 60%),radial-gradient(500px 300px at 0 120%,rgba(255,255,255,.08),transparent 60%),linear-gradient(140deg,var(--bg1),var(--bg2));
+  box-shadow:0 26px 60px -22px var(--bg2);animation:drUp .55s both}
+.dr-hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:28px 28px;-webkit-mask:radial-gradient(circle at 80% 30%,#000,transparent 70%);mask:radial-gradient(circle at 80% 30%,#000,transparent 70%)}
+.dr-hero::after{content:"";position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from var(--dra),transparent 0 70%,rgba(255,255,255,.10) 80%,transparent 90%);animation:drSpin 9s linear infinite}
+.dr-big{position:absolute;right:28px;bottom:-60px;font-size:240px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.14);pointer-events:none;user-select:none;z-index:-1;animation:drFloat 8s ease-in-out infinite}
+.dr-fl{position:absolute;font-weight:800;color:rgba(255,255,255,.14);pointer-events:none;user-select:none;white-space:nowrap;z-index:-1;animation:drFloat 9s ease-in-out infinite}
+.dr-fl.a{right:30%;top:18%;font-size:26px}
+.dr-fl.b{right:44%;bottom:16%;font-size:20px;animation-delay:-3s}
+.dr-fl.c{right:20%;top:56%;font-size:22px;animation-delay:-6s}
+.dr-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:var(--c1);backdrop-filter:blur(6px)}
+.dr-tag i{width:7px;height:7px;border-radius:50%;background:var(--c1);box-shadow:0 0 0 4px rgba(255,255,255,.12);animation:drPulse 2s infinite}
+.dr-hero h1{margin:14px 0 8px;font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.dr-hero p{margin:0;max-width:560px;color:rgba(255,255,255,.85);font-size:15.5px;line-height:1.5}
+.dr-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.dr-chip{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);font-size:13px;font-weight:700;color:rgba(255,255,255,.85)}
+.dr-chip b{display:flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:12px;background:var(--c1);color:var(--bg1);font-size:16px;font-weight:800}
 
-.dr-tabs{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #e8eae4;border-radius:20px;padding:6px;margin-bottom:20px}
-.dr-tab{padding:10px 18px;border-radius:14px;font-weight:800;font-size:14px;color:#4a5561;text-decoration:none}
+/* ---- Bo'lim kartalari ---- */
+.dr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;perspective:1200px}
+.dr-sec{--mx:50%;--my:30%;position:relative;display:flex;flex-direction:column;min-height:290px;padding:3px;border-radius:30px;text-decoration:none;color:#fff;
+  transform-style:preserve-3d;transition:transform .25s ease,box-shadow .3s;animation:drUp .65s both;animation-delay:calc(var(--i) * .12s + .15s);
+  box-shadow:0 20px 44px -16px rgba(15,35,24,.45)}
+.dr-sec::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;
+  background:conic-gradient(from var(--dra),transparent 0 60%,var(--c1) 75%,#fff 80%,var(--c1) 85%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:drSpin 5s linear infinite;animation-delay:calc(var(--i) * -1.6s)}
+.dr-sec:hover{box-shadow:0 34px 64px -18px rgba(15,35,24,.55)}
+.dr-in{position:relative;flex:1;display:flex;flex-direction:column;gap:10px;border-radius:27px;padding:26px 24px 22px;overflow:hidden;
+  background:radial-gradient(380px 240px at var(--mx) var(--my),rgba(255,255,255,.16),transparent 60%),
+             radial-gradient(420px 260px at 110% -10%,var(--c2),transparent 60%),
+             linear-gradient(155deg,var(--bg1),var(--bg2))}
+.dr-in::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px;-webkit-mask:radial-gradient(circle at 85% 15%,#000,transparent 70%);mask:radial-gradient(circle at 85% 15%,#000,transparent 70%);pointer-events:none}
+.dr-num{position:absolute;right:20px;top:14px;font-size:64px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.22);transform:translateZ(20px)}
+.dr-ic{position:relative;width:60px;height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:var(--c1);color:var(--bg1);box-shadow:0 0 0 7px rgba(255,255,255,.07),0 12px 30px -6px var(--c1);transform:translateZ(40px)}
+.dr-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dr-in b{position:relative;margin-top:10px;font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.15;transform:translateZ(30px)}
+.dr-in p{position:relative;margin:0;font-size:14px;line-height:1.5;color:rgba(255,255,255,.8)}
+.dr-foot{position:relative;margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dr-cnt{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.dr-cnt em{font-style:normal;font-size:17px;color:var(--c1)}
+.dr-go{position:relative;display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;background:#fff;color:var(--bg1);font-weight:800;font-size:14px;overflow:hidden;isolation:isolate;transform:translateZ(30px)}
+.dr-go::before{content:"";position:absolute;inset:0;background:var(--c1);transform:translateX(-101%);transition:transform .35s ease;z-index:-1}
+.dr-sec:hover .dr-go::before{transform:translateX(0)}
+.dr-go i{font-style:normal;transition:transform .25s}
+.dr-sec:hover .dr-go i{transform:translateX(5px)}
+
+/* ---- Bo'lim ichi ---- */
+.dr-tabs{position:relative;display:flex;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #e8eae4;border-radius:22px;padding:6px;margin-bottom:22px;box-shadow:0 6px 20px rgba(22,40,29,.05);animation:drUp .5s both .1s}
+.dr-tab{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:16px;font-weight:800;font-size:14px;color:#4a5561;text-decoration:none;transition:background .15s,color .15s}
+.dr-tab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dr-tab:hover{color:#111;background:#f6f7f4}
-.dr-tab.on{color:#fff;background:linear-gradient(140deg,var(--bg1),var(--bg2))}
+.dr-tab.on{color:#fff;background:linear-gradient(140deg,var(--bg1),var(--bg2));box-shadow:0 8px 20px -8px var(--bg2)}
 
-.dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-.dr-item{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #e8eae4;border-radius:24px;padding:22px;box-shadow:0 4px 16px rgba(22,40,29,.05);transition:transform .15s,box-shadow .15s;animation:drUp .45s both;animation-delay:calc(var(--i) * .05s)}
-.dr-item:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(22,40,29,.12)}
-.dr-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.dr-kind{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--bg2)}
-.dr-price{background:#d3f24a;color:#16281d;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px;white-space:nowrap}
-.dr-title{font-size:20px;font-weight:800;line-height:1.2;word-break:break-word}
-.dr-desc{margin:-6px 0 0;color:#6b7580;font-size:14px;line-height:1.5}
+.dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
+.dr-item{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #e8eae4;border-radius:26px;overflow:hidden;box-shadow:0 6px 20px rgba(22,40,29,.06);transition:transform .2s,box-shadow .2s,border-color .2s;animation:drUp .5s both;animation-delay:calc(var(--i) * .06s + .1s)}
+.dr-item:hover{transform:translateY(-5px);box-shadow:0 22px 44px -16px rgba(15,35,24,.3);border-color:var(--c1)}
+.dr-cap{position:relative;overflow:hidden;padding:20px 22px 18px;color:#fff;background:radial-gradient(300px 160px at 100% 0,var(--c2),transparent 60%),linear-gradient(140deg,var(--bg1),var(--bg2))}
+.dr-cap::after{content:attr(data-sym);position:absolute;right:14px;bottom:-34px;font-size:110px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.16)}
+.dr-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.dr-kind{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c1)}
+.dr-price{background:#d3f24a;color:#16281d;font-weight:800;font-size:12.5px;padding:6px 13px;border-radius:999px;white-space:nowrap}
+.dr-title{position:relative;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.01em;word-break:break-word}
+.dr-done{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff}
+.dr-body{display:flex;flex-direction:column;gap:14px;flex:1;padding:18px 22px 20px}
+.dr-desc{margin:0;color:#6b7580;font-size:14px;line-height:1.5}
 .dr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dr-stats.two{grid-template-columns:repeat(2,1fr)}
 .dr-stat{background:#f6f7f4;border:1px solid #eef0ea;border-radius:16px;padding:12px 6px;text-align:center}
-.dr-stat b{display:block;font-size:22px;font-weight:800}
+.dr-stat b{display:block;font-size:22px;font-weight:800;color:#16281d}
 .dr-stat small{color:#6b7580;font-weight:700;font-size:12px}
-.dr-btn{align-self:flex-end;margin-top:auto;display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:999px;background:#16281d;color:#fff;font-weight:800;font-size:14px;text-decoration:none}
-.dr-btn:hover{background:#000}
 .dr-acts{margin-top:auto;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.dr-acts .dr-btn{margin-top:0}
-.dr-btn.dr-mk{background:#fff;color:#a3102b;border:1.5px solid #ffc7d1}
+.dr-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;background:linear-gradient(140deg,var(--bg1),var(--bg2));color:#fff;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 8px 20px -8px var(--bg2);transition:transform .15s}
+.dr-btn:hover{transform:translateY(-2px)}
+.dr-btn.dr-mk{background:#fff;color:#a3102b;border:1.5px solid #ffc7d1;box-shadow:none}
 .dr-btn.dr-mk:hover{background:#fff5f7}
-.dr-empty{background:#fff;border:1px dashed #cfd4c6;border-radius:24px;padding:48px 20px;text-align:center;color:#6b7580}
-.dr-empty b{display:block;color:#16281d;font-size:18px;margin-bottom:6px}
+.dr-empty{background:#fff;border:1.5px dashed #cfd4c6;border-radius:26px;padding:56px 20px;text-align:center;color:#6b7580;animation:drUp .5s both}
+.dr-empty .e{width:70px;height:70px;margin:0 auto 14px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#fff;background:linear-gradient(140deg,var(--bg1),var(--bg2))}
+.dr-empty b{display:block;color:#16281d;font-size:19px;margin-bottom:6px}
 
-@keyframes drUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@media (max-width:900px){.dr-grid{grid-template-columns:1fr}.dr-sec{min-height:0}.dr-hero{padding:22px}}
-@media (prefers-reduced-motion:reduce){.dr-hero,.dr-sec,.dr-item{animation:none}}
+@keyframes drSpin{to{--dra:360deg}}
+@keyframes drUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes drFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(5deg)}}
+@keyframes drPulse{0%,100%{box-shadow:0 0 0 4px rgba(255,255,255,.12)}50%{box-shadow:0 0 0 8px rgba(255,255,255,.03)}}
+@media (max-width:900px){.dr-grid{grid-template-columns:1fr}.dr-sec{min-height:0}.dr-hero{padding:24px}.dr-big{font-size:170px}}
+@media (prefers-reduced-motion:reduce){.dr *,.dr *::before,.dr *::after{animation:none!important}}
 </style>
 
+{% if bolim == 'milliy' %}{% firstof '∑' as sym %}{% elif bolim == 'attestatsiya' %}{% firstof 'π' as sym %}{% else %}{% firstof '∫' as sym %}{% endif %}
 <div class="dr {{ y.cls }}">
   <div class="dr-crumb">
     <a href="{% url 'home' %}">Bosh sahifa</a><span>›</span>
@@ -71,67 +109,90 @@
   </div>
 
   <div class="dr-hero">
-    <span class="dr-tag">{{ y.tag }}</span>
+    <span class="dr-big">{{ sym }}</span>
+    {% if bolim == 'milliy' %}<span class="dr-fl a">x²+y²</span><span class="dr-fl b">√x</span><span class="dr-fl c">log₂8</span>
+    {% elif bolim == 'attestatsiya' %}<span class="dr-fl a">sin²α</span><span class="dr-fl b">a·b</span><span class="dr-fl c">∞</span>
+    {% else %}<span class="dr-fl a">f(x)</span><span class="dr-fl b">y=mx+b</span><span class="dr-fl c">1600</span>{% endif %}
+    <span class="dr-tag"><i></i>{{ y.tag }}</span>
     <h1>{% if qism %}{{ qism_name }}{% else %}{{ y.name }}{% endif %}</h1>
-    <p>{% if qism %}{{ y.name }} yo'nalishi{% else %}{{ y.sub }} Kerakli bo'limni tanlang.{% endif %}</p>
+    <p>{% if qism %}{{ y.name }} yo'nalishi · kerakli {% if qism == 'darslar' %}kursni{% else %}testni{% endif %} tanlang.{% else %}{{ y.sub }} Kerakli bo'limni tanlang.{% endif %}</p>
+    {% if not qism %}
+    <div class="dr-chips">
+      {% for c in cards %}<span class="dr-chip"><b>{{ c.count }}</b>{% if c.icon == 'video' %}ta kurs{% elif c.icon == 'list' %}ta mavzu testi{% else %}ta to'liq test{% endif %}</span>{% endfor %}
+    </div>
+    {% else %}
+    <div class="dr-chips"><span class="dr-chip"><b>{{ items|length }}</b>{% if qism == 'darslar' %}ta kurs{% else %}ta test{% endif %}</span></div>
+    {% endif %}
   </div>
 
   {% if not qism %}
   <div class="dr-grid">
     {% for c in cards %}
     <a class="dr-sec" style="--i:{{ forloop.counter0 }}" href="{% url 'direction_section' bolim c.code %}">
-      <div class="dr-ic">
-        {% if c.icon == 'video' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/></svg>
-        {% elif c.icon == 'list' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
-        {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>{% endif %}
-      </div>
-      <b>{{ c.name }}</b>
-      <p>{{ c.desc }}</p>
-      <div class="dr-foot">
-        <span class="dr-cnt">{% if c.icon == 'video' %}{{ c.count }} ta kurs{% else %}{{ c.count }} ta test{% endif %}</span>
-        <span class="dr-go">→</span>
+      <div class="dr-in">
+        <span class="dr-num">0{{ forloop.counter }}</span>
+        <div class="dr-ic">
+          {% if c.icon == 'video' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+          {% elif c.icon == 'list' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+          {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>{% endif %}
+        </div>
+        <b>{{ c.name }}</b>
+        <p>{{ c.desc }}</p>
+        <div class="dr-foot">
+          <span class="dr-cnt"><em>{{ c.count }}</em>{% if c.icon == 'video' %}ta kurs{% else %}ta test{% endif %}</span>
+          <span class="dr-go">Kirish <i>→</i></span>
+        </div>
       </div>
     </a>
     {% endfor %}
   </div>
   {% else %}
   <nav class="dr-tabs">
-    {% for t in tabs %}<a class="dr-tab{% if t.code == qism %} on{% endif %}" href="{% url 'direction_section' bolim t.code %}">{{ t.name }}</a>{% endfor %}
+    {% for t in tabs %}<a class="dr-tab{% if t.code == qism %} on{% endif %}" href="{% url 'direction_section' bolim t.code %}">
+      {% if t.code == 'darslar' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+      {% elif t.code == 'mavzu' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+      {% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>{% endif %}{{ t.name }}</a>{% endfor %}
   </nav>
 
   {% if items %}
   <div class="dr-list">
     {% for c in items %}
     <div class="dr-item" style="--i:{{ forloop.counter0 }}">
-      <div class="dr-top">
-        <span class="dr-kind">{% if qism == 'darslar' %}Video kurs{% else %}Test{% endif %}</span>
-        <span class="dr-price">{% if c.price %}{{ c.price_text }} so'm{% else %}Bepul{% endif %}</span>
+      <div class="dr-cap" data-sym="{{ sym }}">
+        <div class="dr-top">
+          <span class="dr-kind">{% if qism == 'darslar' %}Video kurs{% elif qism == 'mavzu' %}Mavzu testi{% else %}To'liq test{% endif %}</span>
+          <span class="dr-price">{% if c.price %}{{ c.price_text }} so'm{% else %}Bepul{% endif %}</span>
+        </div>
+        <div class="dr-title">{{ c.title }}</div>
+        {% if c.done %}<span class="dr-done">✓ Ishlangan</span>{% endif %}
       </div>
-      <div class="dr-title">{{ c.title }}</div>
-      {% if c.description %}<p class="dr-desc">{{ c.description|truncatechars:110 }}</p>{% endif %}
-      {% if qism == 'darslar' %}
-      <div class="dr-stats two">
-        <div class="dr-stat"><b>{{ c.lessons_count }}</b><small>Dars</small></div>
-        <div class="dr-stat"><b>{% if c.price %}Pullik{% else %}Bepul{% endif %}</b><small>Kirish</small></div>
+      <div class="dr-body">
+        {% if c.description %}<p class="dr-desc">{{ c.description|truncatechars:110 }}</p>{% endif %}
+        {% if qism == 'darslar' %}
+        <div class="dr-stats two">
+          <div class="dr-stat"><b>{{ c.lessons_count }}</b><small>Dars</small></div>
+          <div class="dr-stat"><b>{% if c.price %}Pullik{% else %}Bepul{% endif %}</b><small>Kirish</small></div>
+        </div>
+        <div class="dr-acts"><a class="dr-btn" href="{% url 'course_detail' c.slug %}">Kirish →</a></div>
+        {% else %}
+        <div class="dr-stats">
+          <div class="dr-stat"><b>{{ c.participants }}</b><small>Ishtirokchi</small></div>
+          <div class="dr-stat"><b>{% if c.duration_minutes %}{{ c.duration_minutes }}{% else %}—{% endif %}</b><small>Daqiqa</small></div>
+          <div class="dr-stat"><b>{{ c.questions_count }}</b><small>Savol</small></div>
+        </div>
+        <div class="dr-acts">
+          {% if c.done and qism == 'mavzu' %}<a class="dr-btn dr-mk" href="{% url 'test_mistakes' c.slug %}">❗ Xatolarim</a>{% endif %}
+          <a class="dr-btn" href="{% url 'course_detail' c.slug %}">{% if c.done %}Qayta ishlash →{% else %}Boshlash →{% endif %}</a>
+        </div>
+        {% endif %}
       </div>
-      <a class="dr-btn" href="{% url 'course_detail' c.slug %}">Kirish →</a>
-      {% else %}
-      <div class="dr-stats">
-        <div class="dr-stat"><b>{{ c.participants }}</b><small>Ishtirokchi</small></div>
-        <div class="dr-stat"><b>{% if c.duration_minutes %}{{ c.duration_minutes }}{% else %}—{% endif %}</b><small>Daqiqa</small></div>
-        <div class="dr-stat"><b>{{ c.questions_count }}</b><small>Savol</small></div>
-      </div>
-      <div class="dr-acts">
-        {% if c.done and qism == 'mavzu' %}<a class="dr-btn dr-mk" href="{% url 'test_mistakes' c.slug %}">❗ Xatolarim</a>{% endif %}
-        <a class="dr-btn" href="{% url 'course_detail' c.slug %}">{% if c.done %}Qayta ishlash →{% else %}Boshlash →{% endif %}</a>
-      </div>
-      {% endif %}
     </div>
     {% endfor %}
   </div>
   {% else %}
-  <div class="dr-empty"><b>Bu bo'limda hozircha {% if qism == 'darslar' %}kurs{% else %}test{% endif %} yo'q</b>Tez orada qo'shiladi.</div>
+  <div class="dr-empty"><div class="e">{{ sym }}</div><b>Bu bo'limda hozircha {% if qism == 'darslar' %}kurs{% else %}test{% endif %} yo'q</b>Tez orada qo'shiladi.</div>
   {% endif %}
   {% endif %}
 </div>
+
 {% endblock %}
