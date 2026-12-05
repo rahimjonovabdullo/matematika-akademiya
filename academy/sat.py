@@ -191,6 +191,7 @@ def _review_rows(attempt):
             "mod_title": ("%s — Module %d" % ("Reading and Writing" if sec[0] == "rw" else "Math", sec[2])) if sec else "",
             "mod_count": sec[4] if sec else 0,
             "explanation": (getattr(q, "explanation", "") or "").strip(),
+            "explanation_img": bool(getattr(q, "explanation_image_type", "")),
         }
         if q.is_open:
             row["correct_text"] = (q.answer_text or "").split("|")[0].strip()
