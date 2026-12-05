@@ -130,3 +130,25 @@
       <span class="go">Batafsil <span>→</span></span>
     </a>
     {% endfor %}
+  </div>
+  {% elif bolim %}
+  <div class="hm-sec"><h2>Kurslar</h2><a href="{% url 'home' %}">← Barcha yo'nalishlar</a></div>
+  <div class="hm-empty">
+    <div class="ic">∑</div>
+    <b>Bu yo'nalishda hozircha kurs yo'q</b>
+    <p>Yangi kurslar tez orada qo'shiladi. Hozircha testlarni yechib ko'ring.</p>
+    <a href="{% url 'tests_list' %}?bolim={{ bolim }}">Testlarga o'tish →</a>
+  </div>
+  {% endif %}
+
+  {% if not bolim %}
+  <div class="hm-sec"><h2>Qanday ishlaydi</h2></div>
+  <div class="hm-steps">
+    <div class="hm-step"><em>1</em><b>Ro'yxatdan o'ting</b><p>Bir daqiqada hisob oching, ism va parolingiz yetarli.</p></div>
+    <div class="hm-step"><em>2</em><b>Dars yoki test tanlang</b><p>Video darslarni ko'ring yoki o'zingizni testda sinab ko'ring.</p></div>
+    <div class="hm-step"><em>3</em><b>Reytingda ko'tariling</b><p>O'zlashtirish foizingizni kuzating va liderlar jadvalida yuqoriga chiqing.</p></div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
