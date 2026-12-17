@@ -16,14 +16,51 @@
 .side .nav .ni{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tb-tabs .tb-tab{display:inline-flex;align-items:center;gap:8px}
 .tb-tabs .tb-tab .ni{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mb-burger,.mb-shade,.mb-close{display:none}
+/* ===== Telefon va planshet (kompyuter ko'rinishi o'zgarmaydi) ===== */
+@media (max-width:900px){
+ .app{display:block;padding:10px}
+ .app .side{position:fixed;top:0;left:0;bottom:0;z-index:90;width:min(290px,84vw);height:auto;display:block;overflow-y:auto;border-radius:0 22px 22px 0;padding:16px 12px calc(16px + env(safe-area-inset-bottom));transform:translateX(-105%);transition:transform .28s ease;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+ .app .side .brand{display:flex;padding-right:44px}
+ .app .side .grp{display:block}
+ .app .side .nav{white-space:normal;width:100%}
+ body.mb-open .app .side{transform:none}
+ .mb-shade{display:block;position:fixed;inset:0;z-index:89;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+ body.mb-open .mb-shade{opacity:1;pointer-events:auto}
+ body.mb-open{overflow:hidden}
+ .mb-close{display:flex;position:absolute;top:14px;right:12px;width:38px;height:38px;border:0;border-radius:12px;background:#f1f2f4;color:#16211a;align-items:center;justify-content:center;cursor:pointer}
+ .mb-burger{display:flex;flex:none;width:44px;height:44px;border:0;border-radius:14px;background:#16211a;color:#fff;align-items:center;justify-content:center;cursor:pointer}
+ .mb-burger svg,.mb-close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+ .main .tb{flex-direction:row;align-items:center;gap:8px;padding:6px;border-radius:20px;margin-bottom:14px;position:sticky;top:6px;z-index:40;box-shadow:0 6px 20px rgba(15,35,24,.08)}
+ .main .tb-tabs{flex:1;min-width:0;padding:4px}
+ .main .tb-tabs .tb-tab{padding:9px 12px;font-size:13px;gap:6px}
+ .main .tb-tabs .tb-tab .ni{width:16px;height:16px}
+ .main .tb-right{gap:6px}
+ .main .tb-right .tb-link{padding:9px 10px;font-size:13px}
+ .main .tb-right .tb-btn{padding:10px 14px;font-size:13px}
+ .main .av{width:40px;height:40px}
+ .footer{padding:20px 10px}
+ h1{word-break:break-word}
+ table{max-width:100%}
+ /* Milliy / Attestatsiya test sahifasi: vaqt tepada, tugmalar pastda doim ko'rinib turadi */
+ .ex .ex-head{position:sticky;top:-14px;z-index:5;background:#fff;border-radius:24px 24px 0 0}
+ .ex .ex-foot{position:sticky;bottom:-14px;z-index:5;background:#fff;border-radius:0 0 24px 24px;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 18px rgba(22,40,29,.06)}
+ .ex .ex-opt{min-height:54px}
+}
+@media (max-width:420px){
+ .main .tb-right .tb-link{display:none}
+ .main .tb-tabs .tb-tab{padding:9px 10px}
+}
 </style>
 </head>
 <body>
 {% url 'home' as home_url %}
 {% url 'tests_list' as tests_url %}
+<div class="mb-shade" onclick="document.body.classList.remove('mb-open')"></div>
 <div class="app">
   <aside class="side{% if not user.is_authenticated %} guest{% endif %}">
     <div class="brand"><div class="logo">M</div><div><b>Matematika Akademiya</b><small>Ta'lim platformasi</small></div></div>
+    <button type="button" class="mb-close" aria-label="Menyuni yopish" onclick="document.body.classList.remove('mb-open')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     {% if user.is_authenticated %}
     <div class="grp">Asosiy</div>
     <a class="nav {% if request.resolver_match.url_name == 'home' %}on{% endif %}" href="{% url 'home' %}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Bosh sahifa</a>
@@ -56,6 +93,7 @@
   </aside>
   <div class="main">
     <div class="tb">
+      <button type="button" class="mb-burger" aria-label="Menyu" onclick="document.body.classList.add('mb-open')"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       {% if request.path == tests_url %}
       <nav class="tb-tabs">
         <a class="tb-tab" href="{{ home_url }}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Bosh sahifa</a>
