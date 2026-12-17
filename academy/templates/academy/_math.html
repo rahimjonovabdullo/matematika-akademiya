@@ -1,4 +1,56 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+/* Uzun formulalar ekranga sig'masa: avval kichraytiriladi, juda uzun bo'lsa faqat formulaning o'zi suriladi */
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.mfit{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+</style>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});window.mathFit&&mathFit()"></script>
+<script>
+(function () {
+  function box(k) {
+    var p = k.parentNode;
+    while (p && p !== document.body) {
+      var d = getComputedStyle(p).display;
+      if (d !== 'inline' && d !== 'contents' && !p.classList.contains('katex-display') && !p.classList.contains('mfit')) return p;
+      p = p.parentNode;
+    }
+    return document.body;
+  }
+  function fit() {
+    var list = document.querySelectorAll('.katex');
+    for (var i = 0; i < list.length; i++) {
+      var k = list[i];
+      if (k.parentNode && k.parentNode.closest && k.parentNode.closest('.katex')) continue;
+      if (!k.offsetParent) continue;                 // ko'rinmayotgan savol: keyin o'lchanadi
+      var b = box(k), cs = getComputedStyle(b);
+      var avail = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+      if (avail <= 0) continue;
+      k.style.fontSize = '';
+      var w = k.scrollWidth;
+      if (w > avail) {
+        var s = 1;
+        for (var n = 0; n < 3 && w > avail && s > 0.6; n++) {
+          s = Math.max(0.6, s * avail / w);          // 60% dan kichraytirilmaydi, aks holda o'qib bo'lmaydi
+          k.style.fontSize = (s * 1.21).toFixed(3) + 'em';
+          w = k.scrollWidth;
+        }
+        if (!k.parentNode.classList.contains('katex-display') && !k.parentNode.classList.contains('mfit') && k.scrollWidth > avail) {
+          var wrap = document.createElement('span');
+          wrap.className = 'mfit';
+          k.parentNode.insertBefore(wrap, k);
+          wrap.appendChild(k);
+        }
+      }
+    }
+  }
+  var t;
+  function later() { clearTimeout(t); t = setTimeout(fit, 60); }
+  window.mathFit = fit;
+  window.addEventListener('resize', later);
+  window.addEventListener('orientationchange', later);
+  document.addEventListener('click', later, true);   // savol almashganda qayta o'lchanadi
+  document.addEventListener('keyup', later, true);
+})();
+</script>
