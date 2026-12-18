@@ -95,22 +95,7 @@
   @media (max-width: 640px) { .qi-title { font-size: 28px; } .qi-count b { font-size: 110px; } }
 </style>
 
-<div class="qi" id="intro">
-  <div class="qi-box" id="qiMain">
-    <span class="qi-chip">TEST</span>
-    <h2 class="qi-title">{{ course.title }}</h2>
-    <p class="qi-sub">Tayyor bo'lsangiz, boshlang. Boshlash tugmasi bosilgach vaqt ishga tushadi.</p>
-    <div class="qi-stats">
-      <div class="qi-stat"><b>{{ questions|length }}</b><small>SAVOL</small></div>
-      <div class="qi-stat"><b id="qiTime">—</b><small>VAQT</small></div>
-    </div>
-    <button type="button" class="qi-go" id="qiGo">Boshlash</button>
-  </div>
-  <div class="qi-count" id="qiCount">
-    <b id="qiNum">3</b>
-    <small>TAYYORLANING</small>
-  </div>
-</div>
+{% include "academy/_test_intro.html" %}
 
 <form method="post" id="quiz">
   {% csrf_token %}
