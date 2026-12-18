@@ -146,6 +146,17 @@ def course_detail(request, slug):
     )
     has_questions = course.questions.exists()
 
+    # Test sahifasi uchun: savollar soni, ishtirokchilar va o'quvchining oldingi urinishlari
+    q_count = course.questions.count() if course.kind == "test" else 0
+    participants = (
+        QuizAttempt.objects.filter(course=course).values("student").distinct().count()
+        if course.kind == "test" else 0
+    )
+    my_attempts = []
+    if course.kind == "test" and request.user.is_authenticated:
+        my_attempts = list(QuizAttempt.objects.filter(student=request.user, course=course).order_by("-created_at")[:5])
+    best = max((a.percent for a in my_attempts), default=None)
+
     return render(
         request,
         "academy/course_detail.html",
@@ -159,6 +170,10 @@ def course_detail(request, slug):
             "pay": pay,
             "banks": banks,
             "has_questions": has_questions,
+            "q_count": q_count,
+            "participants": participants,
+            "my_attempts": my_attempts,
+            "best": best,
         },
     )
 
