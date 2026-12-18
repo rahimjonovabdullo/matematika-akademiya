@@ -69,9 +69,110 @@
 @media (prefers-reduced-motion:reduce){
   .hx-card,.hx-card::before,.hx-f,.hx-top,.hx-top h1 span,.hx-hi i{animation:none!important}
 }
+/* ===== Telefon: ilova uslubidagi bosh sahifa (kompyuterda ko'rinmaydi) ===== */
+.ma{display:none}
+@media (max-width:900px){
+ .ma{display:grid;gap:14px;margin-bottom:22px}
+ .hm .hx-top{display:none}
+ .ma-hi{display:flex;align-items:center;gap:12px}
+ .ma-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#16211a;background:linear-gradient(135deg,#d5f24c,#5ee08f);flex:none}
+ .ma-hi small{display:block;color:#6b7580;font-size:13px;font-weight:700}
+ .ma-hi b{display:block;font-size:19px;font-weight:800;color:#14231c;line-height:1.2}
+ .ma-pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#fff8db;border:1px solid #fde68a;color:#92400e;font-weight:800;font-size:13px;white-space:nowrap}
+ .ma-cont{position:relative;overflow:hidden;border-radius:26px;padding:18px;color:#fff;background:radial-gradient(300px 200px at 100% 0,rgba(147,197,253,.45),transparent 60%),linear-gradient(145deg,#0d1840,#2453c4);box-shadow:0 18px 40px -16px #24449a}
+ .ma-cont.ms{background:radial-gradient(300px 200px at 100% 0,rgba(110,231,183,.4),transparent 60%),linear-gradient(145deg,#04261a,#0f7a4f);box-shadow:0 18px 40px -16px #0f7a4f}
+ .ma-cont.at{background:radial-gradient(300px 200px at 100% 0,rgba(253,164,175,.4),transparent 60%),linear-gradient(145deg,#2e0512,#9f1239);box-shadow:0 18px 40px -16px #9f1239}
+ .ma-lab{font-size:11px;font-weight:800;letter-spacing:.12em;opacity:.8}
+ .ma-row{display:flex;align-items:center;gap:12px;margin-top:6px}
+ .ma-row b{display:block;font-size:19px;font-weight:800;line-height:1.2}
+ .ma-row small{display:block;margin-top:4px;font-size:13px;opacity:.8}
+ .ma-ring{position:relative;width:58px;height:58px;flex:none;margin-left:auto}
+ .ma-ring svg{width:58px;height:58px;transform:rotate(-90deg)}
+ .ma-ring circle{fill:none;stroke-width:6}
+ .ma-ring .bg{stroke:rgba(255,255,255,.2)}
+ .ma-ring .fg{stroke:#d3f24a;stroke-linecap:round}
+ .ma-ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+ .ma-sub{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.12);font-size:13px;font-weight:700}
+ .ma-sub i{font-style:normal;margin-left:auto;opacity:.85}
+ .ma-btns{display:flex;gap:8px;margin-top:14px}
+ .ma-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:13px 10px;border-radius:16px;background:#fff;color:#0d1840;font-weight:800;font-size:14px;text-decoration:none}
+ .ma-btn.ghost{flex:0 0 auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+ .ma-h{display:flex;align-items:center;justify-content:space-between;margin:6px 2px -4px}
+ .ma-h b{font-size:17px;font-weight:800;color:#14231c}
+ .ma-h a{font-size:13px;font-weight:800;color:#2453c4;text-decoration:none}
+ .ma-list{display:grid;gap:10px}
+ .ma-it{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:#fff;border:1px solid #e8eae4;text-decoration:none;color:#14231c;box-shadow:0 4px 14px rgba(22,40,29,.05)}
+ .ma-ic{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(145deg,#0d1840,#24449a)}
+ .ma-ic.ms{background:linear-gradient(145deg,#04261a,#0f7a4f)}
+ .ma-ic.at{background:linear-gradient(145deg,#2e0512,#9f1239)}
+ .ma-tx{flex:1;min-width:0}
+ .ma-tx b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ma-tx small{display:block;color:#6b7580;font-size:12.5px;font-weight:600;margin-top:2px}
+ .ma-bar{display:block;height:6px;border-radius:999px;background:#eef0ea;margin-top:7px;overflow:hidden}
+ .ma-bar i{display:block;height:100%;border-radius:999px;background:#d3f24a}
+ .ma-pc{font-weight:800;font-size:14px;padding:6px 10px;border-radius:12px;background:#f3f4f0;flex:none}
+ .ma-pc.hi{background:#e3f6ea;color:#1b8a4b}.ma-pc.lo{background:#ffe9ed;color:#a3102b}
+ .ma-go{color:#9aa3ab;font-size:20px;flex:none}
+}
 </style>
 
 <div class="hm">
+  {% if user.is_authenticated %}
+  {% now "G" as soat %}
+  <div class="ma">
+    <div class="ma-hi">
+      <span class="ma-av">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+      <div><small>{% if soat|add:0 < 12 %}Xayrli tong,{% elif soat|add:0 < 18 %}Xayrli kun,{% else %}Xayrli kech,{% endif %}</small><b>{{ user.first_name|default:user.username }}</b></div>
+      <span class="ma-pill">📝 {{ n_tests }} ta test</span>
+    </div>
+
+    {% if last %}
+    <div class="ma-cont {% if last.course.category == 'milliy' %}ms{% elif last.course.category == 'attestatsiya' %}at{% endif %}">
+      <span class="ma-lab">DAVOM ETTIRISH</span>
+      <div class="ma-row">
+        <div><b>{{ last.course.title }}</b><small>Oxirgi urinish · {{ last.created_at|date:"d.m.Y, H:i" }}</small></div>
+        <div class="ma-ring"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24" stroke-dasharray="150.8" stroke-dashoffset="{{ last_off }}"/></svg><span>{{ last.percent }}%</span></div>
+      </div>
+      <div class="ma-sub">✅ {{ last.score }} / {{ last.total }} to'g'ri javob<i>{{ last.percent }}%</i></div>
+      <div class="ma-btns">
+        <a class="ma-btn" href="{% url 'course_detail' last.course.slug %}">▶ Qayta ishlash</a>
+        {% if last.course.section == 'mavzu' %}<a class="ma-btn ghost" href="{% url 'test_mistakes' last.course.slug %}">❗ Xatolar</a>{% endif %}
+        <a class="ma-btn ghost" href="{% url 'quiz_result' last.id %}">Natija</a>
+      </div>
+    </div>
+    {% else %}
+    <div class="ma-cont">
+      <span class="ma-lab">BOSHLASH</span>
+      <div class="ma-row"><div><b>Birinchi testingizni ishlang</b><small>Yo'nalishni tanlang va o'zingizni sinab ko'ring.</small></div></div>
+      <div class="ma-btns"><a class="ma-btn" href="{% url 'tests_list' %}">▶ Testlarga o'tish</a></div>
+    </div>
+    {% endif %}
+
+    <div class="ma-h"><b>Yo'nalishlarim</b></div>
+    <div class="ma-list">
+      {% for d in dirs %}
+      <a class="ma-it" href="{% url 'direction' d.code %}">
+        <span class="ma-ic {% if d.code == 'milliy' %}ms{% elif d.code == 'attestatsiya' %}at{% endif %}">{% if d.code == 'milliy' %}∑{% elif d.code == 'attestatsiya' %}π{% else %}∫{% endif %}</span>
+        <span class="ma-tx"><b>{{ d.name }}</b><small>{{ d.done }} / {{ d.total }} test ishlangan{% if d.done %} · o'rtacha {{ d.avg }}%{% endif %}</small><span class="ma-bar"><i style="width:{{ d.bar }}%"></i></span></span>
+        <span class="ma-go">›</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if recent %}
+    <div class="ma-h"><b>So'nggi natijalar</b><a href="{% url 'results_list' %}">Barchasi</a></div>
+    <div class="ma-list">
+      {% for a in recent %}
+      <a class="ma-it" href="{% url 'quiz_result' a.id %}">
+        <span class="ma-tx"><b>{{ a.course.title }}</b><small>{{ a.created_at|date:"d.m.Y" }} · {{ a.score }} / {{ a.total }}</small></span>
+        <span class="ma-pc {% if a.percent >= 75 %}hi{% elif a.percent < 50 %}lo{% endif %}">{{ a.percent }}%</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="ma-h"><b>Barcha yo'nalishlar</b></div>
+  </div>
+  {% endif %}
   <div class="hx-top">
     <div>
       <span class="hx-hi"><i></i>{% if user.is_authenticated %}Xush kelibsiz, {{ user.first_name|default:user.username }}! 👋{% else %}Matematika Akademiya{% endif %}</span>
