@@ -47,6 +47,15 @@
  .ex .ex-foot{position:sticky;bottom:-14px;z-index:5;background:#fff;border-radius:0 0 24px 24px;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 18px rgba(22,40,29,.06)}
  .ex .ex-opt{min-height:54px}
 }
+/* Pastki menyu (faqat telefonda) */
+.bnav{display:none}
+@media (max-width:900px){
+ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .bnav{display:flex;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:45;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #e8eae4;border-radius:22px;box-shadow:0 10px 30px rgba(15,35,24,.16);padding:6px;justify-content:space-around}
+ .bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:16px;color:#7a838c;text-decoration:none;font-size:11px;font-weight:800;transition:background .15s,color .15s}
+ .bnav a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ .bnav a.on{color:#16211a;background:#d3f24a}
+}
 @media (max-width:420px){
  .main .tb-right .tb-link{display:none}
  .main .tb-tabs .tb-tab{padding:9px 10px}
@@ -121,6 +130,22 @@
     <div class="footer">© {% now "Y" %} Matematika Akademiya</div>
   </div>
 </div>
+{% with n=request.resolver_match.url_name %}
+<nav class="bnav" aria-label="Asosiy menyu">
+  <a class="{% if n == 'home' or n == 'direction' or n == 'direction_section' %}on{% endif %}" href="{% url 'home' %}"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Asosiy</a>
+  {% if user.is_authenticated %}
+  <a class="{% if n == 'dashboard' or n == 'course_detail' %}on{% endif %}" href="{% url 'dashboard' %}"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Kurslar</a>
+  {% endif %}
+  <a class="{% if n == 'tests_list' %}on{% endif %}" href="{% url 'tests_list' %}"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Testlar</a>
+  {% if user.is_authenticated %}
+  <a class="{% if n == 'results_list' or n == 'quiz_result' or n == 'test_mistakes' %}on{% endif %}" href="{% url 'results_list' %}"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Natijalar</a>
+  <a class="{% if n == 'settings_page' %}on{% endif %}" href="{% url 'settings_page' %}"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</a>
+  {% else %}
+  <a class="{% if n == 'leaderboard' %}on{% endif %}" href="{% url 'leaderboard' %}"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>Liderlar</a>
+  <a class="{% if n == 'login' or n == 'register' %}on{% endif %}" href="{% url 'login' %}"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>Kirish</a>
+  {% endif %}
+</nav>
+{% endwith %}
 {% include "academy/_math.html" %}
 <style>
 .pw-wrap{position:relative;display:block}
