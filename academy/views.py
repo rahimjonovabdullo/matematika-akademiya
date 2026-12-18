@@ -37,7 +37,40 @@ def home(request):
         courses = courses.filter(category=bolim)
     else:
         bolim = ""
-    return render(request, "academy/home.html", {"courses": courses, "bolim": bolim})
+    ctx = {"courses": courses, "bolim": bolim}
+    if request.user.is_authenticated:
+        ctx.update(_home_dashboard(request.user))
+    return render(request, "academy/home.html", ctx)
+
+
+def _home_dashboard(user):
+    """Telefondagi bosh sahifa uchun: oxirgi test, yo'nalishlar bo'yicha holat va so'nggi natijalar."""
+    attempts = list(
+        QuizAttempt.objects.filter(student=user).select_related("course").order_by("-created_at")[:200]
+    )
+    last = attempts[0] if attempts else None
+    names = {"milliy": "Milliy Sertifikat", "attestatsiya": "Attestatsiya", "sat": "SAT"}
+    totals = dict(
+        Course.objects.filter(is_published=True, kind="test", parent__isnull=True)
+        .values_list("category").annotate(n=Count("id"))
+    )
+    dirs = []
+    for code in ("milliy", "attestatsiya", "sat"):
+        mine = [a for a in attempts if a.course.category == code]
+        done = len({a.course_id for a in mine})
+        avg = round(sum(a.percent for a in mine) / len(mine)) if mine else 0
+        total = totals.get(code, 0)
+        dirs.append({
+            "code": code, "name": names[code], "done": done, "total": total, "avg": avg,
+            "bar": min(100, round(done * 100 / total)) if total else 0,
+        })
+    return {
+        "last": last,
+        "last_off": round(150.8 * (1 - (last.percent if last else 0) / 100.0), 1),
+        "dirs": dirs,
+        "recent": attempts[1:4],
+        "n_tests": len({a.course_id for a in attempts}),
+    }
 
 
 def register(request):
