@@ -26,20 +26,92 @@
   .tg-txt small { font-size: 12px; opacity: .85; font-weight: 700; }
   .tg-arr { font-size: 18px; font-weight: 800; margin-left: 4px; transition: transform .18s; }
   .tg-btn:hover .tg-arr { transform: translateX(4px); }
+
+  /* ===== Test sahifasi ===== */
+  .td { --bg1:#0d1840; --bg2:#2453c4; --c1:#93c5fd; display:grid; gap:16px; max-width:980px; }
+  .td.ms { --bg1:#04261a; --bg2:#0f7a4f; --c1:#6ee7b7; }
+  .td.at { --bg1:#2e0512; --bg2:#9f1239; --c1:#fda4af; }
+  .td-hero { position:relative; overflow:hidden; isolation:isolate; border-radius:30px; padding:30px 32px; color:#fff;
+    background:radial-gradient(520px 300px at 100% 0, rgba(255,255,255,.16), transparent 60%), linear-gradient(140deg, var(--bg1), var(--bg2));
+    box-shadow:0 24px 54px -22px var(--bg2); }
+  .td-hero::before { content:""; position:absolute; inset:0; z-index:-1; background-image:linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size:28px 28px; -webkit-mask:radial-gradient(circle at 85% 25%, #000, transparent 70%); mask:radial-gradient(circle at 85% 25%, #000, transparent 70%); }
+  .td-sym { position:absolute; right:26px; bottom:-56px; z-index:-1; font-size:230px; font-weight:800; line-height:1; color:transparent; -webkit-text-stroke:2px rgba(255,255,255,.14); }
+  .td-tags { display:flex; gap:8px; flex-wrap:wrap; }
+  .td-tag { font-size:11px; font-weight:800; letter-spacing:.1em; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); color:var(--c1); }
+  .td-tag.price { background:#d3f24a; border-color:#d3f24a; color:#16281d; letter-spacing:.02em; }
+  .td-hero h1 { margin:14px 0 6px; font-size:clamp(28px, 4vw, 42px); font-weight:800; letter-spacing:-.02em; line-height:1.1; color:#fff; }
+  .td-hero p { margin:0; max-width:620px; color:rgba(255,255,255,.82); font-size:15px; }
+  .td-stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:22px; }
+  .td-stat { padding:14px; border-radius:18px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(6px); }
+  .td-stat svg { width:20px; height:20px; fill:none; stroke:var(--c1); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .td-stat b { display:block; margin-top:6px; font-size:22px; font-weight:800; }
+  .td-stat small { color:rgba(255,255,255,.72); font-weight:700; font-size:12px; }
+  .td-act { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center; }
+  .td-rules { list-style:none; margin:0; padding:0; display:grid; gap:9px; }
+  .td-rules li { display:flex; gap:10px; align-items:flex-start; font-size:14.5px; color:#3b4651; line-height:1.45; }
+  .td-rules li::before { content:"✓"; flex:none; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; background:#e3f6ea; color:#1b8a4b; }
+  .td-start { display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:18px 34px; border-radius:20px; background:#d3f24a; color:#16281d; font-weight:800; font-size:18px; text-decoration:none; white-space:nowrap; box-shadow:0 14px 30px -12px rgba(140,170,20,.7); transition:transform .15s; }
+  .td-start:hover { transform:translateY(-2px); }
+  .td-start small { display:block; font-size:12px; font-weight:700; opacity:.7; }
+  .td-h { margin:6px 4px -6px; font-size:18px; font-weight:800; }
+  .td-att { display:grid; gap:10px; }
+  .td-a { display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:20px; background:#fff; border:1px solid #e8eae4; text-decoration:none; color:#16281d; }
+  .td-a:hover { border-color:#c9d3b4; }
+  .td-a b { font-size:15px; }
+  .td-a small { display:block; color:#6b7580; font-size:13px; margin-top:2px; }
+  .td-pc { margin-left:auto; font-weight:800; font-size:15px; padding:7px 12px; border-radius:12px; background:#f3f4f0; }
+  .td-pc.hi { background:#e3f6ea; color:#1b8a4b; } .td-pc.lo { background:#ffe9ed; color:#a3102b; }
+  @media (max-width:760px) {
+    .td-hero { padding:22px 20px; border-radius:26px; }
+    .td-stats { grid-template-columns:repeat(2, 1fr); }
+    .td-act { grid-template-columns:1fr; }
+    .td-start { width:100%; }
+    .td-sym { font-size:160px; }
+  }
 </style>
 
+{% if course.kind == 'test' %}
+<div class="td {% if course.category == 'milliy' %}ms{% elif course.category == 'attestatsiya' %}at{% endif %}">
+  <div class="td-hero">
+    <span class="td-sym">{% if course.category == 'milliy' %}∑{% elif course.category == 'attestatsiya' %}π{% else %}∫{% endif %}</span>
+    <div class="td-tags">
+      <span class="td-tag">{% if course.category == 'milliy' %}MILLIY SERTIFIKAT{% elif course.category == 'attestatsiya' %}ATTESTATSIYA{% elif course.category == 'sat' %}SAT{% else %}TEST{% endif %}</span>
+      <span class="td-tag">{% if course.section == 'mavzu' %}MAVZU TESTI{% else %}TO'LIQ TEST{% endif %}</span>
+      <span class="td-tag price">{% if is_free %}Bepul{% else %}{{ course.price_text }} so'm{% endif %}</span>
+    </div>
+    <h1>{{ course.title }}</h1>
+    {% if course.description %}<p>{{ course.description }}</p>{% endif %}
+    <div class="td-stats">
+      <div class="td-stat"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><b>{{ q_count }}</b><small>Savol</small></div>
+      <div class="td-stat"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><b>{% if course.duration_minutes %}{% if course.duration_minutes >= 60 and not course.duration_minutes|divisibleby:60 %}{{ course.duration_minutes }} daq{% elif course.duration_minutes >= 60 %}{% widthratio course.duration_minutes 60 1 %} soat{% else %}{{ course.duration_minutes }} daq{% endif %}{% else %}—{% endif %}</b><small>Vaqt</small></div>
+      <div class="td-stat"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5c2 .8 3.5 2.7 3.5 5.5"/></svg><b>{{ participants }}</b><small>Ishtirokchi</small></div>
+      <div class="td-stat"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg><b>{% if best is not None %}{{ best }}%{% else %}—{% endif %}</b><small>Eng yaxshi natijangiz</small></div>
+    </div>
+  </div>
+<div class="card">
+{% else %}
 <div class="card">
   <span class="pill">{% if is_free %}Bepul{% else %}{{ course.price_text }} so'm{% endif %}</span>
   <h1>{{ course.title }}</h1>
   <p style="color:var(--mute)">{{ course.description }}</p>
+{% endif %}
 
   {% if has_access %}
-    {% if has_questions or not banks %}<a class="btn" href="{% url 'take_quiz' course.slug %}">Testni boshlash</a>{% endif %}
+    {% if course.kind == 'test' %}
+    <div class="td-act">
+      <ul class="td-rules">
+        <li>Vaqt «Boshlash» tugmasi bosilgandan keyin ishga tushadi{% if course.duration_minutes %} va tugaganda test avtomatik topshiriladi{% endif %}.</li>
+        <li>Savollar orasida erkin o'tishingiz va javobni o'zgartirishingiz mumkin.</li>
+        <li>Natija darhol chiqadi, keyin har bir savolning to'g'ri javobi va yechimini ko'rasiz.</li>
+      </ul>
+      {% if has_questions %}<a class="td-start" href="{% url 'take_quiz' course.slug %}"><span>{% if my_attempts %}▶ Qayta ishlash{% else %}▶ Testni boshlash{% endif %}</span></a>{% else %}<span style="color:var(--mute)">Savollar tez orada qo'shiladi</span>{% endif %}
+    </div>
+    {% elif has_questions or not banks %}<a class="btn" href="{% url 'take_quiz' course.slug %}">Testni boshlash</a>{% endif %}
 
   {% elif enrollment %}
     <p><b>So'rovingiz qabul qilingan.</b> To'lov chekini Telegramdan yuboring, tasdiqlangach kirish ochiladi.</p>
     {% if pay.telegram_handle or pay.telegram_url %}
-      <a class="tg-btn" href="{% if pay.telegram_handle %}https://t.me/{{ pay.telegram_handle }}{% else %}{{ pay.telegram_url }}{% endif %}" target="_blank" rel="noopener"><span class="tg-ico"><svg viewBox="0 0 24 24"><path fill="#229ED9" d="M21.9 4.3 18.7 19.6c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.4 1.8 12c-1-.3-1-1 .2-1.5L20.4 3.4c.9-.3 1.7.2 1.5.9z"/></svg></span><span class="tg-txt"><b>Chekni Telegramda yuborish</b>{% if pay.telegram_handle %}<small>@{{ pay.telegram_handle }}</small>{% endif %}</span><span class="tg-arr">→</span></a>
+      <a class="tg-btn" href="{% if pay.telegram_handle %}https://t.me/{{ pay.telegram_handle }}{% else %}{{ pay.telegram_url }}{% endif %}" target="_blank" rel="noopener"><span class="tg-ico"><svg viewBox="0 0 24 24"><path fill="#229ED9" d="M21.9 4.3 18.7 19.6c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.4 1.8 12c-1-.3-1-1 .2-1.5L20.4 3.4c.9-.3 1.700.2 1.5.9z"/></svg></span><span class="tg-txt"><b>Chekni Telegramda yuborish</b>{% if pay.telegram_handle %}<small>@{{ pay.telegram_handle }}</small>{% endif %}</span><span class="tg-arr">→</span></a>
     {% endif %}
 
   {% elif user.is_authenticated %}
@@ -82,6 +154,18 @@
   {% endif %}
 </div>
 
+{% if course.kind == 'test' %}
+  {% if my_attempts %}
+  <div class="td-h">Oldingi urinishlaringiz</div>
+  <div class="td-att">
+    {% for a in my_attempts %}
+    <a class="td-a" href="{% url 'quiz_result' a.id %}"><div><b>{{ a.created_at|date:"d.m.Y, H:i" }}</b><small>{{ a.score }} / {{ a.total }} to'g'ri javob</small></div><span class="td-pc {% if a.percent >= 75 %}hi{% elif a.percent < 50 %}lo{% endif %}">{{ a.percent }}%</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
 {% if banks %}
 <h2>Savollar bazalari</h2>
 <div class="card">
@@ -98,6 +182,7 @@
 </div>
 {% endif %}
 
+{% if course.kind != 'test' or lessons %}
 <h2>Darslar</h2>
 <div class="card">
   {% for l in lessons %}
@@ -109,6 +194,7 @@
   <p>{% if has_access %}Hali dars qo'shilmagan.{% else %}Darslarni ko'rish uchun kursga yoziling.{% endif %}</p>
   {% endfor %}
 </div>
+{% endif %}
 
 <script>
 (function () {
