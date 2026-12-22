@@ -17,6 +17,9 @@
 .tb-tabs .tb-tab{display:inline-flex;align-items:center;gap:8px}
 .tb-tabs .tb-tab .ni{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mb-burger,.mb-shade,.mb-close{display:none}
+/* Testlar sahifasida tepadagi panel yo'q (saralash tugmalari sahifaning o'zida). Telefonda faqat menyu tugmasi qoladi */
+@media (min-width:901px){ .tb.tb-none{display:none} }
+@media (max-width:900px){ .tb.tb-none .tb-tabs{display:none} .tb.tb-none{justify-content:space-between} }
 /* ===== Telefon va planshet (kompyuter ko'rinishi o'zgarmaydi) ===== */
 @media (max-width:900px){
  .app{display:block;padding:10px}
@@ -101,7 +104,7 @@
     {% endif %}
   </aside>
   <div class="main">
-    <div class="tb">
+    <div class="tb{% if request.path == tests_url %} tb-none{% endif %}">
       <button type="button" class="mb-burger" aria-label="Menyu" onclick="document.body.classList.add('mb-open')"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <nav class="tb-tabs">
         <a class="tb-tab {% if request.path == home_url and not request.GET.bolim %}on{% endif %}" href="{{ home_url }}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Asosiy</a>
