@@ -6,13 +6,20 @@
   {% include "academy/manage/_nav.html" %}
 
   <div class="mg-head">
-    <h2>Kursga yozilish so'rovlari</h2>
+    <h2><a href="{% url 'manage_courses' %}" style="color:#6b7580;text-decoration:none">←</a> Kursga yozilish so'rovlari</h2>
   </div>
 
   <div class="mg-filter">
-    <a class="mg-tab {% if not holat %}on{% endif %}" href="{% url 'manage_requests' %}">Hammasi</a>
-    <a class="mg-tab {% if holat == 'kutilmoqda' %}on{% endif %}" href="{% url 'manage_requests' %}?holat=kutilmoqda">Kutilmoqda</a>
-    <a class="mg-tab {% if holat == 'ochiq' %}on{% endif %}" href="{% url 'manage_requests' %}?holat=ochiq">Ruxsat berilgan</a>
+    <a class="mg-tab {% if not bolim %}on{% endif %}" href="{% url 'manage_requests' %}?holat={{ holat }}">Barcha yo'nalishlar</a>
+    {% for b in bolimlar %}
+    <a class="mg-tab {% if bolim == b.code %}on{% endif %}" href="{% url 'manage_requests' %}?bolim={{ b.code }}&holat={{ holat }}">{{ b.name }}{% with n=b.pending_kurs|add:b.pending_test %}{% if n %}<span class="mg-badge">{{ n }}</span>{% endif %}{% endwith %}</a>
+    {% endfor %}
+  </div>
+
+  <div class="mg-filter">
+    <a class="mg-tab {% if holat == 'kutilmoqda' %}on{% endif %}" href="{% url 'manage_requests' %}?bolim={{ bolim }}&holat=kutilmoqda">Kutilmoqda</a>
+    <a class="mg-tab {% if holat == 'ochiq' %}on{% endif %}" href="{% url 'manage_requests' %}?bolim={{ bolim }}&holat=ochiq">Ruxsat berilgan</a>
+    <a class="mg-tab {% if not holat %}on{% endif %}" href="{% url 'manage_requests' %}?bolim={{ bolim }}">Barchasi</a>
   </div>
 
   {% if enrollments %}
