@@ -1,6 +1,4 @@
 <div class="mg-nav">
   <a class="mg-tab {% if section == 'home' %}on{% endif %}" href="{% url 'manage_courses' %}">📚 Kurs va testlar</a>
   <a class="mg-tab {% if section == 'requests' %}on{% endif %}" href="{% url 'manage_requests' %}?holat=kutilmoqda">📩 So'rovlar{% if pending_count %}<span class="mg-badge">{{ pending_count }}</span>{% endif %}</a>
-  <a class="mg-tab" href="{% url 'manage_results' %}">📊 Natijalar</a>
-  {% if user.is_superuser %}<a class="mg-tab" href="{% url 'manage_students' %}">👥 O'quvchilar</a>{% endif %}
 </div>
