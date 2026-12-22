@@ -6,8 +6,8 @@
   {% include "academy/manage/_nav.html" %}
 
   <div class="mg-head">
-    <h2>{{ info.plural }}</h2>
-    <a class="mg-add" href="{% url info.new_url %}">+ Yangi {{ info.singular }}</a>
+    <h2><a href="{% url 'manage_courses' %}" style="color:#6b7580;text-decoration:none">←</a> {{ heading|default:info.plural }}</h2>
+    {% if add_url %}<a class="mg-add" href="{{ add_url }}">+ Qo'shish</a>{% endif %}
   </div>
 
   {% if courses %}
@@ -17,10 +17,9 @@
       <div class="mg-main">
         <b>{{ c.title }}</b>
         <small>
-          {{ c.get_category_display }} · {% if c.price %}{{ c.price }} so'm{% else %}Bepul{% endif %}
+          {% if c.price %}{{ c.price_text }} so'm{% else %}Bepul{% endif %}
           {% if c.duration_minutes %} · {{ c.duration_minutes }} daqiqa{% endif %}
-          {% if info.kind == 'kurs' %} · {{ c.lessons_count }} ta dars{% endif %}
-          · {{ c.questions_count }} ta savol
+          {% if info.kind == 'kurs' %} · {{ c.lessons_count }} ta dars{% endif %} · {{ c.questions_count }} ta savol
         </small>
       </div>
       <span class="mg-pill {% if c.is_published %}on{% else %}off{% endif %}">{% if c.is_published %}Saytda ko'rinadi{% else %}Yashirin{% endif %}</span>
@@ -40,7 +39,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <div class="mg-empty">Hali {{ info.singular }} yo'q. «+ Yangi {{ info.singular }}» tugmasini bosing.</div>
+  <div class="mg-empty">Bu bo'limda hali hech narsa yo'q. «+ Qo'shish» tugmasini bosing.</div>
   {% endif %}
 </div>
 {% endblock %}
