@@ -35,6 +35,8 @@ urlpatterns = [
 
     # Boshqaruv paneli (faqat admin uchun)
     path("boshqaruv/", manage_views.manage_courses, name="manage_courses"),
+    path("boshqaruv/b/<slug:bolim>/<slug:qism>/", manage_views.manage_section, name="manage_section"),
+    path("boshqaruv/b/<slug:bolim>/<slug:qism>/yangi/", manage_views.manage_section_new, name="manage_section_new"),
     path("boshqaruv/zahira/", backup_views.download_backup, name="download_backup"),
     path("boshqaruv/bot/", bot_views.manage_bot_stats, name="manage_bot_stats"),
     path("boshqaruv/natijalar/", results_admin_views.manage_results, name="manage_results"),
