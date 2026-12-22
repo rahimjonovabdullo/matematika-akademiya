@@ -221,7 +221,7 @@ def _kind_info(kind):
             "kind": "test",
             "plural": "Testlar",
             "singular": "test",
-            "list_url": "manage_tests",
+            "list_url": "manage_courses",
             "new_url": "manage_test_new",
             "section": "tests",
         }
@@ -237,75 +237,171 @@ def _kind_info(kind):
 
 # ---------- Kurslar va testlar ----------
 
-def _list_view(request, kind):
-    info = _kind_info(kind)
-    bolim = _bolim(request)
-    items = Course.objects.filter(kind=kind)
-    if bolim:
-        items = items.filter(category=bolim)
-    items = items.annotate(
+# Boshqaruv saytning o'zi kabi tuzilgan: yo'nalish -> 3 ta bo'lim.
+# Har bir bo'lim qaysi turdagi narsani saqlashi shu yerda belgilanadi.
+QISMLAR = [
+    # kod, raqam, turi (kind), test turi (section)
+    ("darslar", "01", "kurs", ""),
+    ("mavzu", "02", "test", "mavzu"),
+    ("mock", "03", "test", "mock"),
+]
+QISM_INFO = {q[0]: q for q in QISMLAR}
+
+
+def _yonalish(bolim):
+    from .direction_views import YONALISHLAR
+    if bolim == "asosiy":
+        return {"name": "Yo'nalishsiz", "cls": "", "names": {
+            "darslar": "Kurslar", "mavzu": "Mavzu testlari", "mock": "To'liq testlar"}}
+    return YONALISHLAR.get(bolim)
+
+
+def _section_items(bolim, qism):
+    _code, _num, kind, section = QISM_INFO[qism]
+    items = Course.objects.filter(category=bolim, kind=kind)
+    if section:
+        items = items.filter(section=section)
+    return items
+
+
+def _section_url(bolim, qism):
+    return reverse("manage_section", args=[bolim, qism])
+
+
+def _qism_of(course):
+    if course.kind == "kurs":
+        return "darslar"
+    return "mavzu" if course.section == "mavzu" else "mock"
+
+
+def _back_url(course):
+    """Kurs/test saqlangandan yoki o'chirilgandan keyin qaytiladigan bo'lim sahifasi."""
+    if course is not None and _yonalish(course.category):
+        return _section_url(course.category, _qism_of(course))
+    return reverse("manage_courses")
+
+
+@staff_only
+def manage_home(request):
+    """Boshqaruvning bosh sahifasi: har bir yo'nalish va uning 3 ta bo'limi."""
+    counts = {}
+    for cat, kind, section, n in (
+        Course.objects.values_list("category", "kind", "section").annotate(n=Count("id"))
+    ):
+        qism = "darslar" if kind == "kurs" else ("mavzu" if section == "mavzu" else "mock")
+        counts[(cat, qism)] = counts.get((cat, qism), 0) + n
+    blocks = []
+    for code in BOLIM_KODLARI + ["asosiy"]:
+        y = _yonalish(code)
+        rows = [{
+            "code": q, "num": num, "name": y["names"][q], "count": counts.get((code, q), 0),
+            "url": _section_url(code, q), "add": reverse("manage_section_new", args=[code, q]),
+        } for q, num, _k, _s in QISMLAR]
+        if code == "asosiy" and not any(r["count"] for r in rows):
+            continue  # yo'nalishsiz narsa bo'lmasa, bu blok ko'rinmaydi
+        blocks.append({"code": code, "name": y["name"], "cls": y.get("cls", ""), "rows": rows})
+    return render(request, "academy/manage/home.html", _ctx("home", blocks=blocks))
+
+
+@staff_only
+def manage_section(request, bolim, qism):
+    """Bitta bo'limdagi kurslar yoki testlar ro'yxati."""
+    y = _yonalish(bolim)
+    if not y or qism not in QISM_INFO:
+        return redirect("manage_courses")
+    kind = QISM_INFO[qism][2]
+    items = _section_items(bolim, qism).annotate(
         lessons_count=Count("lessons", distinct=True),
         questions_count=Count("questions", distinct=True),
     )
+    return render(request, "academy/manage/courses.html", _ctx(
+        "home", courses=items, info=_kind_info(kind), bolim=bolim,
+        heading="%s · %s %s" % (y["name"], QISM_INFO[qism][1], y["names"][qism]),
+        add_url=reverse("manage_section_new", args=[bolim, qism]),
+    ))
+
+
+def _trim_form(form, kind, fixed, course=None):
+    """Formadan keraksiz maydonlarni olib tashlaydi."""
+    if kind == "kurs":
+        for f in ("duration_minutes", "parent", "section"):
+            form.fields.pop(f, None)
+    elif course is None or not course.parent_id:
+        form.fields.pop("parent", None)  # "Qaysi kursga tegishli" — faqat avval tanlangan bo'lsa ko'rinadi
+    if fixed:
+        form.fields.pop("category", None)
+        form.fields.pop("section", None)
+    else:
+        if "category" in form.fields:
+            form.fields["category"].label = "Yo'nalish"
+        if "section" in form.fields:
+            form.fields["section"].label = "Bo'lim"
+            form.fields["section"].choices = [
+                ("mavzu", "02 · Mavzu bo'yicha testlar"), ("mock", "03 · To'liq test (Mock)")]
+
+
+def _form_view(request, pk, kind, bolim="", qism=""):
+    course = get_object_or_404(Course, pk=pk) if pk else None
+    if course:
+        kind = course.kind
+    fixed = course is None and bool(bolim)
+    info = _kind_info(kind)
+    if request.method == "POST":
+        form = CourseForm(request.POST, instance=course)
+        _trim_form(form, kind, fixed, course)
+        if form.is_valid():
+            obj = form.save(commit=False)
+            obj.kind = kind
+            if fixed:
+                obj.category = bolim
+                obj.section = QISM_INFO[qism][3] or "mock"
+            obj.save()
+            messages.success(request, "Saqlandi.")
+            return redirect(_back_url(obj))
+    else:
+        form = CourseForm(instance=course)
+        _trim_form(form, kind, fixed, course)
+    if fixed:
+        y = _yonalish(bolim)
+        heading = "Yangi: %s · %s %s" % (y["name"], QISM_INFO[qism][1], y["names"][qism])
+        back = _section_url(bolim, qism)
+    else:
+        heading = "Tahrirlash: %s" % course.title if course else "Yangi %s" % info["singular"]
+        back = _back_url(course)
     return render(
         request,
-        "academy/manage/courses.html",
-        _ctx(info["section"], courses=items, info=info, bolim=bolim),
+        "academy/manage/course_form.html",
+        _ctx("home", form=form, course=course, info=info, heading=heading, back_url=back),
     )
+
+
+@staff_only
+def manage_section_new(request, bolim, qism):
+    if not _yonalish(bolim) or qism not in QISM_INFO:
+        return redirect("manage_courses")
+    return _form_view(request, None, QISM_INFO[qism][2], bolim, qism)
 
 
 @staff_only
 def manage_courses(request):
-    return _list_view(request, "kurs")
+    return manage_home(request)
 
 
 @staff_only
 def manage_tests(request):
-    return _list_view(request, "test")
-
-
-def _form_view(request, pk, kind):
-    course = get_object_or_404(Course, pk=pk) if pk else None
-    if course:
-        kind = course.kind
-    info = _kind_info(kind)
-    if request.method == "POST":
-        form = CourseForm(request.POST, instance=course)
-        if kind == "kurs":
-            form.fields.pop("duration_minutes", None)
-            form.fields.pop("parent", None)
-            form.fields.pop("section", None)
-        if form.is_valid():
-            obj = form.save(commit=False)
-            obj.kind = kind
-            obj.save()
-            messages.success(request, "Saqlandi.")
-            url = reverse(info["list_url"])
-            if obj.category in BOLIM_KODLARI:
-                url += f"?bolim={obj.category}"
-            return redirect(url)
-    else:
-        start = _bolim_yoki_oldingi(request)
-        form = CourseForm(instance=course, initial={"category": start} if (start and not course) else None)
-        if kind == "kurs":
-            form.fields.pop("duration_minutes", None)
-            form.fields.pop("parent", None)
-            form.fields.pop("section", None)
-    return render(
-        request,
-        "academy/manage/course_form.html",
-        _ctx(info["section"], form=form, course=course, info=info),
-    )
+    return redirect("manage_courses")
 
 
 @staff_only
 def manage_course_form(request, pk=None):
+    if pk is None:
+        return redirect("manage_courses")
     return _form_view(request, pk, "kurs")
 
 
 @staff_only
 def manage_test_form(request, pk=None):
-    return _form_view(request, pk, "test")
+    return redirect("manage_courses")
 
 
 @staff_only
@@ -313,10 +409,10 @@ def manage_test_form(request, pk=None):
 def manage_course_delete(request, pk):
     course = get_object_or_404(Course, pk=pk)
     title = course.title
-    info = _kind_info(course.kind)
+    back = _back_url(course)
     course.delete()
     messages.success(request, f"«{title}» o'chirildi.")
-    return redirect(info["list_url"])
+    return redirect(back)
 
 
 # ---------- Darslar ----------
