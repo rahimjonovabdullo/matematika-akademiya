@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Boshqaruv{% endblock %}
+{% block content %}
+<style>
+  .mh { display: grid; gap: 18px; }
+  .mh-y { background: #fff; border: 1px solid #e8eae4; border-radius: 24px; overflow: hidden; }
+  .mh-top { display: flex; align-items: center; gap: 12px; padding: 16px 20px; color: #fff; background: linear-gradient(140deg, #16281d, #3b4651); }
+  .mh-y.ms .mh-top { background: linear-gradient(140deg, #04261a, #0f7a4f); }
+  .mh-y.at .mh-top { background: linear-gradient(140deg, #2e0512, #9f1239); }
+  .mh-y.st .mh-top { background: linear-gradient(140deg, #0d1840, #2453c4); }
+  .mh-top b { font-size: 19px; font-weight: 800; }
+  .mh-row { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-top: 1px solid #eef0ea; flex-wrap: wrap; }
+  .mh-row:first-of-type { border-top: 0; }
+  .mh-num { flex: none; width: 42px; height: 42px; border-radius: 14px; background: #f3f4f0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #4a5561; }
+  .mh-name { flex: 1 1 200px; min-width: 0; }
+  .mh-name b { display: block; font-size: 16px; }
+  .mh-name small { color: #6b7580; font-size: 13px; }
+  .mh-act { display: flex; gap: 8px; }
+  .mh-hint { color: #6b7580; font-size: 14px; margin: -6px 0 4px; }
+</style>
+<div class="mg">
+  <h1 class="mg-h">Boshqaruv paneli</h1>
+  {% include "academy/manage/_nav.html" %}
+  <p class="mh-hint">Kerakli bo'limni toping va <b>«+ Qo'shish»</b> ni bosing — kurs yoki test aynan shu bo'limga tushadi.</p>
+  <div class="mh">
+    {% for y in blocks %}
+    <div class="mh-y {{ y.cls }}">
+      <div class="mh-top"><b>{{ y.name }}</b></div>
+      {% for r in y.rows %}
+      <div class="mh-row">
+        <span class="mh-num">{{ r.num }}</span>
+        <div class="mh-name"><b>{{ r.name }}</b><small>{{ r.count }} ta {% if r.code == 'darslar' %}kurs{% else %}test{% endif %}</small></div>
+        <div class="mh-act">
+          <a class="mg-btn mg-btn-sm" href="{{ r.add }}">+ Qo'shish</a>
+          <a class="mg-btn mg-btn-line mg-btn-sm" href="{{ r.url }}">Ochish →</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
