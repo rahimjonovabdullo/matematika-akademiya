@@ -149,13 +149,17 @@ def course_detail(request, slug):
     # Test sahifasi uchun: savollar soni, ishtirokchilar va o'quvchining oldingi urinishlari
     q_count = course.questions.count() if course.kind == "test" else 0
     participants = (
-        QuizAttempt.objects.filter(course=course).values("student").distinct().count()
+        QuizAttempt.objects.filter(course=course, student__is_staff=False, student__is_superuser=False)
+        .values("student").distinct().count()
         if course.kind == "test" else 0
     )
     my_attempts = []
+    best = None
     if course.kind == "test" and request.user.is_authenticated:
-        my_attempts = list(QuizAttempt.objects.filter(student=request.user, course=course).order_by("-created_at")[:5])
-    best = max((a.percent for a in my_attempts), default=None)
+        mine = QuizAttempt.objects.filter(student=request.user, course=course)
+        my_attempts = list(mine.order_by("-created_at")[:5])
+        # Eng yaxshi natija BARCHA urinishlar ichidan olinadi (faqat oxirgi 5 tadan emas)
+        best = max((round(sc * 100 / t) for sc, t in mine.values_list("score", "total") if t), default=None)
 
     return render(
         request,
@@ -273,7 +277,10 @@ def tests_list(request):
     courses = list(courses.annotate(questions_count=Count("questions", distinct=True)))
 
     # Ishtirokchi = testni kamida bir marta yechgan o'quvchilar soni
-    part_rows = QuizAttempt.objects.values_list("course_id").annotate(n=Count("student", distinct=True))
+    part_rows = (
+        QuizAttempt.objects.filter(student__is_staff=False, student__is_superuser=False)
+        .values_list("course_id").annotate(n=Count("student", distinct=True))
+    )
     participants = {course_id: n for course_id, n in part_rows}
     for c in courses:
         c.participants = participants.get(c.id, 0)
