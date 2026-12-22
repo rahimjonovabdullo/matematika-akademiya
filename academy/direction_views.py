@@ -59,7 +59,9 @@ def direction(request, bolim, qism=""):
         raise Http404("Bunday bo'lim yo'q")
     items = list(_items(bolim, qism))
     if qism != "darslar":
-        rows = QuizAttempt.objects.filter(course__in=items).values_list("course_id").annotate(
+        rows = QuizAttempt.objects.filter(
+            course__in=items, student__is_staff=False, student__is_superuser=False
+        ).values_list("course_id").annotate(
             n=Count("student", distinct=True))
         part = {cid: n for cid, n in rows}
         done = set()
