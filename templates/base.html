@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Matematika Akademiya{% endblock %}</title>
-<meta name="description" content="Matematika Akademiya — online matematika darslari, testlar va natijalar nazorati.">
+<title>{% block title %}Mathschool{% endblock %}</title>
+<meta name="description" content="Mathschool — online matematika darslari, testlar va natijalar nazorati.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'academy/style.css' %}">
@@ -71,7 +71,7 @@
 <div class="mb-shade" onclick="document.body.classList.remove('mb-open')"></div>
 <div class="app">
   <aside class="side{% if not user.is_authenticated %} guest{% endif %}">
-    <div class="brand"><div class="logo">M</div><div><b>Matematika Akademiya</b><small>Ta'lim platformasi</small></div></div>
+    <div class="brand"><div class="logo">M</div><div><b>Mathschool</b><small>Ta'lim platformasi</small></div></div>
     <button type="button" class="mb-close" aria-label="Menyuni yopish" onclick="document.body.classList.remove('mb-open')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     {% if user.is_authenticated %}
     <div class="grp">Asosiy</div>
@@ -123,7 +123,7 @@
     </div>
     {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}
-    <div class="footer">© {% now "Y" %} Matematika Akademiya</div>
+    <div class="footer">© {% now "Y" %} Mathschool</div>
   </div>
 </div>
 {% with n=request.resolver_match.url_name %}
