@@ -154,7 +154,7 @@
 <div id="repf">
 <div id="rep">
   <div class="h">
-    <div class="lg"><i>MA</i>Matematika Akademiya</div>
+    <div class="lg"><i>MS</i>Mathschool</div>
     <div class="nm">Name: <b>{{ attempt.student.get_full_name|default:attempt.student.username }}</b><br>Test: <b>{{ attempt.course.title }}</b><br>Tested on: <b>{{ attempt.created_at|date:"d.m.Y" }}</b>{% if mins %}<br>Duration: <b>{{ mins }} min</b>{% endif %}<br>Test ID: <b>{{ code }}</b></div>
   </div>
   <h1>Your Scores</h1>
@@ -169,7 +169,7 @@
         <div class="lb">Section Scores</div>
         {% if rw_n %}<div class="sec"><div class="rw">Reading and Writing</div><div class="nn"><em>{{ rw }}</em><span>200&ndash;<br>800</span></div></div>{% endif %}
         {% if m_n %}<div class="sec"><div class="rw">Math</div><div class="nn"><em>{{ mt }}</em><span>200&ndash;<br>800</span></div></div>{% endif %}
-        <div class="fn">{% if better is not None %}* The percentage of other Matematika Akademiya test-takers on this test whom you scored higher than.<br><br>{% endif %}<b>Score Range:</b> the range of scores you could reasonably expect if you took this assessment again. Scale: 400&ndash;1600.</div>
+        <div class="fn">{% if better is not None %}* The percentage of other Mathschool test-takers on this test whom you scored higher than.<br><br>{% endif %}<b>Score Range:</b> the range of scores you could reasonably expect if you took this assessment again. Scale: 400&ndash;1600.</div>
       </div>
       <div class="rt">
         {% if has_doms %}
@@ -192,10 +192,10 @@
     </div>
   </div>
   <div class="bn2">
-    <div class="l"><div class="ci">MA</div><b>Keep practicing: more SAT tests are waiting for you on Matematika Akademiya.</b></div>
-    <div class="r">Matematika Akademiya<small>{{ request.get_host }}</small></div>
+    <div class="l"><div class="ci">MS</div><b>Keep practicing: more SAT tests are waiting for you on Mathschool.</b></div>
+    <div class="r">Mathschool<small>{{ request.get_host }}</small></div>
   </div>
-  <div class="ft"><b>Issued by Matematika Akademiya.</b> This is an estimated practice score based on the share of correct answers in each section. It is not an official SAT score report; the official SAT scale may differ. These scores are non-college reportable and cannot be sent to colleges or scholarship programs.</div>
+  <div class="ft"><b>Issued by Mathschool.</b> This is an estimated practice score based on the share of correct answers in each section. It is not an official SAT score report; the official SAT scale may differ. These scores are non-college reportable and cannot be sent to colleges or scholarship programs.</div>
 </div>
 </div>
 </div>
