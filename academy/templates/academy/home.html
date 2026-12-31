@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Matematika Akademiya — Online matematika darslari{% endblock %}
+{% block title %}Mathschool — Online matematika darslari{% endblock %}
 {% block content %}
 {% include "academy/_home_style.html" %}
 {% include "academy/_home_style2.html" %}
@@ -175,7 +175,7 @@
   {% endif %}
   <div class="hx-top">
     <div>
-      <span class="hx-hi"><i></i>{% if user.is_authenticated %}Xush kelibsiz, {{ user.first_name|default:user.username }}! 👋{% else %}Matematika Akademiya{% endif %}</span>
+      <span class="hx-hi"><i></i>{% if user.is_authenticated %}Xush kelibsiz, {{ user.first_name|default:user.username }}! 👋{% else %}Mathschool{% endif %}</span>
       <h1>Qaysi <span>yo'nalishda</span> o'qiymiz?</h1>
     </div>
     <a class="hx-link" href="{% url 'tests_list' %}">Barcha testlar →</a>
