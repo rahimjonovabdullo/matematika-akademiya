@@ -24,12 +24,20 @@ railway_domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
 if railway_domain:
     ALLOWED_HOSTS.append(railway_domain)
 ALLOWED_HOSTS.append(".railway.app")
+# Platformaning o'z domeni (mathschool.uz va www.mathschool.uz)
+ALLOWED_HOSTS += ["mathschool.uz", "www.mathschool.uz"]
 
 CSRF_TRUSTED_ORIGINS = [
     f"https://*{h}" if h.startswith(".") else f"https://{h}"
     for h in ALLOWED_HOSTS
     if h and h != "*"
 ]
+
+# Railway HTTPS'ni proksi orqali beradi — Django buni bilishi kerak.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 # --- Ilovalar ------------------------------------------------------------
 INSTALLED_APPS = [
