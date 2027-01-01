@@ -158,6 +158,51 @@
   var minutes = {{ course.duration_minutes }};
   var key = 'quiz_end_{{ course.id }}';
   var submitted = false;
+  /* Qoralama (faqat mavzu testlari): javoblar saytda saqlanadi, istalgan qurilmadan davom etadi */
+  var draftOn = {% if course.section == 'mavzu' %}true{% else %}false{% endif %};
+  var draftUrl = '{% url "quiz_draft" course.slug %}';
+  var csrf = form.querySelector('[name=csrfmiddlewaretoken]').value;
+  var draft = null, started = false, saveT = null, endAt = 0, startAt = 0;
+  function collect() {
+    var a = {};
+    form.querySelectorAll('input[type=radio]:checked').forEach(function (r) { a[r.dataset.q] = r.value; });
+    form.querySelectorAll('input.qz-open').forEach(function (t) { if (t.value.trim()) a[t.dataset.q] = t.value.trim(); });
+    return a;
+  }
+  function secNow() {
+    if (minutes > 0) return Math.max(0, Math.round((endAt - Date.now()) / 1000));
+    return Math.max(0, Math.round((Date.now() - startAt) / 1000));
+  }
+  function draftData() {
+    var fd = new FormData();
+    fd.append('csrfmiddlewaretoken', csrf);
+    fd.append('answers', JSON.stringify(collect()));
+    fd.append('cur', 0);
+    fd.append('sec', secNow());
+    return fd;
+  }
+  function saveNow() {
+    if (!draftOn || !started || submitted) return;
+    clearTimeout(saveT);
+    try { fetch(draftUrl, { method: 'POST', body: draftData(), credentials: 'same-origin', keepalive: true }); } catch (e) {}
+  }
+  function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveNow, 800); }
+  function applyDraft(d) {
+    var a = d.answers || {};
+    Object.keys(a).forEach(function (qid) {
+      var t = form.querySelector('input.qz-open[data-q="' + qid + '"]');
+      if (t) { t.value = a[qid]; return; }
+      var r = form.querySelector('input[name="q' + qid + '"][value="' + a[qid] + '"]');
+      if (r) r.checked = true;
+    });
+    refresh();
+  }
+  setInterval(saveNow, 15000);
+  document.addEventListener('visibilitychange', function () {
+    if (draftOn && document.visibilityState === 'hidden' && started && !submitted && navigator.sendBeacon) {
+      navigator.sendBeacon(draftUrl, draftData());
+    }
+  });
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function show(sec) {
@@ -185,8 +230,8 @@
     });
     return count;
   }
-  form.addEventListener('change', refresh);
-  form.addEventListener('input', refresh);
+  form.addEventListener('change', function () { refresh(); saveSoon(); });
+  form.addEventListener('input', function () { refresh(); saveSoon(); });
   // Javob maydonida Enter bosilsa test tasodifan yakunlanib qolmasin
   form.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('qz-open')) e.preventDefault();
@@ -208,6 +253,7 @@
   });
 
   function runTimer(end) {
+    endAt = end;
     if (minutes > 0) {
       var tick = function () {
         var left = Math.max(0, Math.round((end - Date.now()) / 1000));
@@ -223,9 +269,9 @@
       };
       tick();
     } else {
-      var start = Date.now();
-      show(0);
-      setInterval(function () { show(Math.floor((Date.now() - start) / 1000)); }, 1000);
+      startAt = Date.now() - ((draft && draft.sec) || 0) * 1000;
+      show(Math.floor((Date.now() - startAt) / 1000));
+      setInterval(function () { show(Math.floor((Date.now() - startAt) / 1000)); }, 1000);
     }
   }
 
@@ -245,8 +291,35 @@
   if (minutes > 0) {
     try { resumeEnd = parseInt(sessionStorage.getItem(key) || '0', 10); } catch (e) {}
   }
+  var qiGo = document.getElementById('qiGo');
+  if (draftOn) fetch(draftUrl, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.answers) return;
+    var n = Object.keys(d.answers).length;
+    if (!n && !d.sec) return;
+    draft = d;
+    if (!document.getElementById('intro')) { applyDraft(d); return; }
+    qiGo.textContent = '▶ Davom ettirish (' + n + ' / ' + total + ')';
+    var fresh = document.createElement('button');
+    fresh.type = 'button';
+    fresh.className = 'qx-back';
+    fresh.style.cssText = 'background:none;border:0;cursor:pointer;font:inherit;font-weight:700;text-decoration:underline';
+    fresh.textContent = 'Boshidan boshlash';
+    fresh.addEventListener('click', function () {
+      if (!confirm('Saqlangan javoblar o\'chiriladi. Boshidan boshlaysizmi?')) return;
+      var fd = new FormData();
+      fd.append('csrfmiddlewaretoken', csrf);
+      fd.append('reset', '1');
+      fetch(draftUrl, { method: 'POST', body: fd, credentials: 'same-origin' });
+      draft = null;
+      qiGo.textContent = '▶ Boshlash';
+      fresh.remove();
+    });
+    qiGo.insertAdjacentElement('afterend', fresh);
+  }).catch(function () {});
+
   if (resumeEnd && resumeEnd > Date.now()) {
     intro.remove();
+    started = true;
     runTimer(resumeEnd);
     return;
   }
@@ -263,11 +336,14 @@
     intro.classList.add('out');
     setTimeout(function () { intro.remove(); }, 600);
     var end = 0;
+    if (draft) applyDraft(draft);
     if (minutes > 0) {
-      end = Date.now() + minutes * 60000;
+      end = Date.now() + ((draft && draft.sec > 0) ? draft.sec * 1000 : minutes * 60000);
       try { sessionStorage.setItem(key, String(end)); } catch (e) {}
     }
     runTimer(end);
+    started = true;
+    saveNow();
   }
 
   document.getElementById('qiGo').addEventListener('click', function () {
