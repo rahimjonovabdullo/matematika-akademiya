@@ -2,6 +2,8 @@ from fractions import Fraction
 
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from django.urls import reverse
 
 
@@ -277,3 +279,30 @@ class TelegramAccount(models.Model):
 
     def __str__(self):
         return f"{self.user.username} — {self.telegram_id}"
+
+
+class QuizDraft(models.Model):
+    """Tugallanmagan test: belgilangan javoblar va qolgan vaqt saqlanadi,
+    o'quvchi istalgan qurilmadan shu joydan davom ettiradi."""
+
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="quiz_drafts", verbose_name="O'quvchi")
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="drafts", verbose_name="Test")
+    answers = models.JSONField("Belgilangan javoblar", default=dict, blank=True)
+    current = models.PositiveIntegerField("Joriy savol", default=0)
+    seconds = models.PositiveIntegerField("Qolgan (yoki o'tgan) vaqt, soniya", default=0)
+    updated_at = models.DateTimeField("Oxirgi saqlangan", auto_now=True)
+
+    class Meta:
+        verbose_name = "Tugallanmagan test"
+        verbose_name_plural = "Tugallanmagan testlar"
+        unique_together = ("student", "course")
+
+    def __str__(self):
+        return f"{self.student.username} — {self.course.title}"
+
+
+@receiver(post_save, sender=QuizAttempt)
+def _drop_draft_after_finish(sender, instance, created, **kwargs):
+    """Test yakunlangach, uning saqlangan qoralamasi o'chiriladi."""
+    if created:
+        QuizDraft.objects.filter(student_id=instance.student_id, course_id=instance.course_id).delete()
