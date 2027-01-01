@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Ism va familiya — Mathschool{% endblock %}
+{% block crumb %}Ism va familiya{% endblock %}
+{% block content %}
+<div class="card" style="max-width:440px;margin:24px auto">
+  <h1 style="margin-top:0">Ism va familiyangiz</h1>
+  <p style="color:var(--mute);line-height:1.5">Telegram'dagi ismingiz to'liq emas. Natijalar va reytingda to'g'ri ko'rinishi uchun haqiqiy ism va familiyangizni yozing. Bu faqat bir marta so'raladi.</p>
+  <form method="post">
+    {% csrf_token %}
+    <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+    {{ form.full_name }}
+    {% for e in form.full_name.errors %}<small style="color:var(--red);display:block;margin-top:6px">{{ e }}</small>{% endfor %}
+    <div style="margin-top:16px"><button class="btn" type="submit">Saqlash</button></div>
+  </form>
+</div>
+{% endblock %}
