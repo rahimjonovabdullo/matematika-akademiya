@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 from django import forms
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
@@ -19,7 +19,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from .models import TelegramAccount
+from .models import Enrollment, QuizAttempt, TelegramAccount
 
 BOT_USERNAME = "MathschoolUzBot"
 SITE = "https://mathschool.uz"
@@ -137,6 +137,43 @@ def telegram_return(request):
     return HttpResponse(html)
 
 
+def _is_auto_account(user):
+    """Telegram orqali avtomatik ochilgan oddiy o'quvchi hisobimi (login-paroli yo'q)."""
+    return (user.username.startswith("tg") and not user.has_usable_password()
+            and not user.is_staff and not user.is_superuser)
+
+
+@transaction.atomic
+def _merge_into(src, dst):
+    """src hisobidagi natija, kurs va guruhlarni dst hisobiga o'tkazib, src ni o'chiradi."""
+    QuizAttempt.objects.filter(student=src).update(student=dst)
+    for e in Enrollment.objects.filter(student=src):
+        same = Enrollment.objects.filter(student=dst, course=e.course).first()
+        if same:
+            if e.is_active and not same.is_active:
+                same.is_active = True
+                same.save(update_fields=["is_active"])
+            e.delete()
+        else:
+            e.student = dst
+            e.save(update_fields=["student"])
+    for g in src.study_groups.all():
+        g.members.add(dst)
+    src.delete()
+
+
+def _telegram_only(request):
+    """Telegram ulangan o'quvchi endi faqat Telegram orqali kiradi (login-parol o'chadi).
+    Admin (xodim) uchun login-parol ham qoladi."""
+    user = request.user
+    if user.is_staff or user.is_superuser or not user.has_usable_password():
+        return
+    if TelegramAccount.objects.filter(user=user).exists():
+        user.set_unusable_password()
+        user.save(update_fields=["password"])
+        update_session_auth_hash(request, user)  # hozirgi kirish uzilib qolmasin
+
+
 def telegram_done(request):
     data = _verify(request.GET)
     if not data:
@@ -149,16 +186,23 @@ def telegram_done(request):
     # 1) Kirgan foydalanuvchi o'z hisobiga Telegramni ulayapti
     if request.user.is_authenticated:
         mine = TelegramAccount.objects.filter(user=request.user).first()
-        if acc and acc.user_id != request.user.id:
+        if acc and acc.user_id != request.user.id and not mine and _is_auto_account(acc.user):
+            # Telegram avval o'zi ochgan hisobga ulangan: uni shu hisobga qo'shib yuboramiz
+            _merge_into(acc.user, request.user)
+            TelegramAccount.objects.create(user=request.user, telegram_id=tid,
+                                           tg_username=data.get("username", "")[:64])
+            messages.success(request, "Telegram ulandi! Endi Telegram orqali bir bosishda kirasiz.")
+        elif acc and acc.user_id != request.user.id:
             messages.error(request, "Bu Telegram hisobi boshqa foydalanuvchiga ulangan.")
         elif mine and mine.telegram_id != tid:
             messages.error(request, "Hisobingizga boshqa Telegram allaqachon ulangan.")
         elif not mine:
             TelegramAccount.objects.create(user=request.user, telegram_id=tid,
                                            tg_username=data.get("username", "")[:64])
-            messages.success(request, "Telegram ulandi! Endi Telegram orqali ham kira olasiz.")
+            messages.success(request, "Telegram ulandi! Endi Telegram orqali bir bosishda kirasiz.")
         else:
             messages.info(request, "Telegram allaqachon ulangan.")
+        _telegram_only(request)
         return redirect("dashboard")
 
     # 2) Bu Telegram bilan avval kirgan — shunchaki kiritamiz
