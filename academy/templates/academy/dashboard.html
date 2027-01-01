@@ -6,6 +6,12 @@
   <h1>Salom, {{ user.first_name|default:user.username }}!</h1>
   <p>Shaxsiy kabinetingiz — kurslaringiz va natijalaringiz shu yerda.</p>
 </div>
+{% if TG_AUTH_URL and not user.telegram %}
+<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1.5px solid #bfe3f5;background:#f1f9fd">
+  <div><b>Telegramni ulang</b><br><small style="color:var(--mute)">Keyingi safar login va parolsiz, bir bosishda kirasiz. Natijalaringiz saqlanib qoladi.</small></div>
+  <a class="btn" href="{{ TG_AUTH_URL }}" style="background:#229ed9;color:#fff">✈️ Telegramni ulash</a>
+</div>
+{% endif %}
 <div class="stats">
   <div class="card stat"><div class="sr"><b>{{ enrollments.count }}</b></div><span>KURSLARIM</span></div>
   <div class="card stat"><div class="sr"><b>{{ attempts.count }}</b></div><span>TOPSHIRILGAN TESTLAR</span></div>
