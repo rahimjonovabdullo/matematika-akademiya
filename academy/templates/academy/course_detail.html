@@ -104,7 +104,7 @@
         <li>Savollar orasida erkin o'tishingiz va javobni o'zgartirishingiz mumkin.</li>
         <li>Natija darhol chiqadi, keyin har bir savolning to'g'ri javobi va yechimini ko'rasiz.</li>
       </ul>
-      {% if has_questions %}<a class="td-start" href="{% url 'take_quiz' course.slug %}"><span>{% if my_attempts %}▶ Qayta ishlash{% else %}▶ Testni boshlash{% endif %}</span></a>{% else %}<span style="color:var(--mute)">Savollar tez orada qo'shiladi</span>{% endif %}
+      {% if has_questions %}<a class="td-start" id="tdStart" href="{% url 'take_quiz' course.slug %}"><span>{% if my_attempts %}▶ Qayta ishlash{% else %}▶ Testni boshlash{% endif %}</span></a>{% else %}<span style="color:var(--mute)">Savollar tez orada qo'shiladi</span>{% endif %}
     </div>
     {% elif has_questions or not banks %}<a class="btn" href="{% url 'take_quiz' course.slug %}">Testni boshlash</a>{% endif %}
 
@@ -196,6 +196,24 @@
 </div>
 {% endif %}
 
+{% if course.kind == 'test' and course.section == 'mavzu' and has_access and has_questions %}
+<script>
+/* Saqlangan (tugallanmagan) test bo'lsa, tugmada "Davom ettirish" chiqadi */
+(function () {
+  var btn = document.getElementById('tdStart');
+  if (!btn || !window.fetch) return;
+  fetch('{% url "quiz_draft" course.slug %}', { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.answers) return;
+      var a = d.answers.state ? (d.answers.state.a || {}) : d.answers;
+      var n = Object.keys(a).length;
+      if (!n && !d.answers.state) return;
+      btn.querySelector('span').textContent = '▶ Davom ettirish (' + n + ' / {{ q_count }})';
+    }).catch(function () {});
+})();
+</script>
+{% endif %}
 <script>
 (function () {
   var b = document.getElementById('payCopy'), c = document.getElementById('payCard');
