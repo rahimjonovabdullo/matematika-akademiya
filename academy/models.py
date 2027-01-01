@@ -260,3 +260,20 @@ class PaymentSettings(models.Model):
     def telegram_url(self):
         h = self.telegram_handle
         return f"https://t.me/{h}" if h else ""
+
+
+class TelegramAccount(models.Model):
+    """O'quvchining Telegram hisobi. Telegram ID har bir hisob uchun alohida."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="telegram", verbose_name="Foydalanuvchi")
+    telegram_id = models.BigIntegerField("Telegram ID", unique=True)
+    tg_username = models.CharField("Telegram username", max_length=64, blank=True)
+    name_ok = models.BooleanField("Ism tekshirilgan", default=True)
+    created_at = models.DateTimeField("Ulangan vaqti", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Telegram hisob"
+        verbose_name_plural = "Telegram hisoblar"
+
+    def __str__(self):
+        return f"{self.user.username} — {self.telegram_id}"
