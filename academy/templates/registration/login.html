@@ -40,7 +40,8 @@
   <div class="lg-err">Telegram orqali kirish vaqtincha ishlamayapti.</div>
   {% endif %}
 
-  <details class="lg-old"{% if form.errors %} open{% endif %}>
+  {% if form.errors or request.GET.login %}
+  <details class="lg-old" open>
     <summary>Login va parol bilan kirish</summary>
     <form method="post">
       {% csrf_token %}
@@ -53,5 +54,6 @@
       <div style="margin-top:14px"><button class="btn" type="submit">Kirish</button></div>
     </form>
   </details>
+  {% endif %}
 </div>
 {% endblock %}
