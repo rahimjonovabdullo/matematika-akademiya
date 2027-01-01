@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import backup_views, bot_views, telegram_views, bulk_views, direction_views, image_views, manage_views, mistakes_views, payment_views, results_admin_views, solution_bulk_views, students_views, views
+from . import backup_views, bot_views, draft_views, telegram_views, bulk_views, direction_views, image_views, manage_views, mistakes_views, payment_views, results_admin_views, solution_bulk_views, students_views, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -30,6 +30,7 @@ urlpatterns = [
     ),
     path("kurs/<slug:slug>/", views.course_detail, name="course_detail"),
     path("kurs/<slug:slug>/test/", views.take_quiz, name="take_quiz"),
+    path("kurs/<slug:slug>/qoralama/", draft_views.quiz_draft, name="quiz_draft"),
     path("kurs/<slug:slug>/xatolarim/", mistakes_views.test_mistakes, name="test_mistakes"),
     path("xatolarim/tekshir/<int:pk>/", mistakes_views.check_mistake, name="check_mistake"),
     path("natija/<int:attempt_id>/", views.quiz_result, name="quiz_result"),
