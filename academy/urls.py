@@ -1,13 +1,18 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from django.views.generic import RedirectView
 
-from . import backup_views, bot_views, bulk_views, direction_views, image_views, manage_views, mistakes_views, payment_views, results_admin_views, solution_bulk_views, students_views, views
+from . import backup_views, bot_views, telegram_views, bulk_views, direction_views, image_views, manage_views, mistakes_views, payment_views, results_admin_views, solution_bulk_views, students_views, views
 
 urlpatterns = [
     path("", views.home, name="home"),
     path("kirish/", auth_views.LoginView.as_view(template_name="registration/login.html"), name="login"),
     path("chiqish/", auth_views.LogoutView.as_view(), name="logout"),
-    path("royxatdan-otish/", views.register, name="register"),
+    # Ro'yxatdan o'tish endi Telegram orqali: eski manzil kirish sahifasiga olib boradi
+    path("royxatdan-otish/", RedirectView.as_view(pattern_name="login", query_string=True), name="register"),
+    path("telegram/qaytish/", telegram_views.telegram_return, name="telegram_return"),
+    path("telegram/kirish/", telegram_views.telegram_done, name="telegram_done"),
+    path("telegram/ism/", telegram_views.telegram_name, name="telegram_name"),
     path("kabinet/", views.dashboard, name="dashboard"),
     path("testlar/", views.tests_list, name="tests_list"),
     path("natijalarim/", views.results_list, name="results_list"),
