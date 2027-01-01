@@ -38,6 +38,10 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # http:// bilan kirganlarni avtomatik https:// ga o'tkazish
+    SECURE_SSL_REDIRECT = True
+    # Brauzer 1 kun davomida saytni faqat https orqali ochadi
+    SECURE_HSTS_SECONDS = 86400
 
 # --- Ilovalar ------------------------------------------------------------
 INSTALLED_APPS = [
