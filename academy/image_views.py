@@ -1,6 +1,8 @@
+import hashlib
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, HttpResponseNotModified
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -8,6 +10,19 @@ from .models import Question
 
 ALLOWED = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 MAX_BYTES = 2 * 1024 * 1024
+
+
+def _image_response(request, data, content_type):
+    """Rasmni brauzer 1 soat saqlaydi. Keyin faqat "o'zgardimi?" deb so'raydi:
+    o'zgarmagan bo'lsa rasm qayta yuklanmaydi (304)."""
+    etag = '"%s"' % hashlib.md5(data).hexdigest()
+    if request.headers.get("If-None-Match") == etag:
+        resp = HttpResponseNotModified()
+    else:
+        resp = HttpResponse(data, content_type=content_type)
+    resp["ETag"] = etag
+    resp["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 def _is_staff(user):
@@ -62,9 +77,7 @@ def question_image(request, pk):
         return HttpResponse(
             f"Savol {pk}: rasm turi bor ({q.image_type}), lekin rasm ma'lumoti bazada bo'sh.",
             status=404, content_type="text/plain; charset=utf-8")
-    resp = HttpResponse(data, content_type=q.image_type)
-    resp["Cache-Control"] = "public, max-age=60"
-    return resp
+    return _image_response(request, data, q.image_type)
 
 
 # ---------- Yechim rasmi ----------
@@ -106,6 +119,4 @@ def explanation_image(request, pk):
     data = bytes(q.explanation_image_data) if q.explanation_image_data is not None else b""
     if not q.explanation_image_type or not data:
         raise Http404("Yechim rasmi yo'q")
-    resp = HttpResponse(data, content_type=q.explanation_image_type)
-    resp["Cache-Control"] = "public, max-age=60"
-    return resp
+    return _image_response(request, data, q.explanation_image_type)
