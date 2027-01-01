@@ -180,6 +180,90 @@
 {% include "academy/_sat_modals.html" %}
 </div>
 <script>var SAT = {{ meta_json|safe }};</script>
+{% if course.section == 'mavzu' %}
+<script>
+/* Mavzu testi: holat saytda saqlanadi, istalgan qurilmadan davom etadi.
+   Sahifadan chiqib turilgan vaqtda taymer to'xtab turadi. */
+(function () {
+  var KEY = SAT.key, AWAY = KEY + '_away';
+  try {
+    var raw = localStorage.getItem(KEY), away = parseInt(localStorage.getItem(AWAY) || '0', 10);
+    if (raw && away) {
+      var S = JSON.parse(raw), d = Date.now() - away;
+      if (d > 0) {
+        Object.keys(S.end || {}).forEach(function (m) { if (S.end[m]) S.end[m] += d; });
+        if (S.bEnd) S.bEnd += d;
+        localStorage.setItem(KEY, JSON.stringify(S));
+      }
+    }
+    localStorage.removeItem(AWAY);
+    if (!raw) {
+      fetch('{% url "quiz_draft" course.slug %}', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var st = d && d.answers && d.answers.state;
+          if (!st || !st.ph || st.ph === 'intro' || localStorage.getItem(KEY)) return;
+          var now = Date.now();
+          st.end = st.end || {};
+          Object.keys(st.rem || {}).forEach(function (m) { st.end[m] = now + st.rem[m]; });
+          st.bEnd = st.bRem ? now + st.bRem : 0;
+          delete st.rem; delete st.bRem;
+          localStorage.setItem(KEY, JSON.stringify(st));
+          location.reload();
+        }).catch(function () {});
+    }
+  } catch (e) {}
+})();
+</script>
+{% endif %}
 {% include "academy/_sat_js.html" %}
 {% include "academy/_sat_js2.html" %}
+{% if course.section == 'mavzu' %}
+<script>
+(function () {
+  var KEY = SAT.key, AWAY = KEY + '_away';
+  var url = '{% url "quiz_draft" course.slug %}';
+  var csrf = (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
+  function data() {
+    var S = window.SATX && window.SATX.S();
+    if (!S || S.ph === 'intro') return null;
+    try { if (!localStorage.getItem(KEY)) return null; } catch (e) { return null; }  // test yakunlangan
+    var st = JSON.parse(JSON.stringify(S)), now = Date.now();
+    st.rem = {};
+    Object.keys(st.end || {}).forEach(function (m) { st.rem[m] = Math.max(0, st.end[m] - now); });
+    st.bRem = st.bEnd ? Math.max(0, st.bEnd - now) : 0;
+    var fd = new FormData();
+    fd.append('csrfmiddlewaretoken', csrf);
+    fd.append('state', JSON.stringify(st));
+    fd.append('cur', S.q || 0);
+    fd.append('sec', 0);
+    return fd;
+  }
+  function send() {
+    var fd = data();
+    if (fd) { try { fetch(url, { method: 'POST', body: fd, credentials: 'same-origin', keepalive: true }); } catch (e) {} }
+  }
+  setInterval(send, 15000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      var fd = data();
+      if (fd && navigator.sendBeacon) navigator.sendBeacon(url, fd);
+      if (fd) { try { localStorage.setItem(AWAY, String(Date.now())); } catch (e) {} }
+    } else {
+      // Qaytib kelganda: chiqib turilgan vaqt taymerdan ayirilmaydi
+      try {
+        var away = parseInt(localStorage.getItem(AWAY) || '0', 10);
+        localStorage.removeItem(AWAY);
+        var S = window.SATX && window.SATX.S(), d = Date.now() - away;
+        if (away && S && d > 0) {
+          Object.keys(S.end || {}).forEach(function (m) { if (S.end[m]) S.end[m] += d; });
+          if (S.bEnd) S.bEnd += d;
+          localStorage.setItem(KEY, JSON.stringify(S));
+        }
+      } catch (e) {}
+    }
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}
