@@ -48,6 +48,10 @@
   .qz-opt input { width: 20px; height: 20px; accent-color: #16281d; flex-shrink: 0; }
   .qz-opt:has(input:checked) { border-color: #16281d; background: #f1fbc7; font-weight: 700; }
   .qz-letter { font-weight: 800; color: #6b7580; }
+  .qz-open { display: block; width: 100%; max-width: 360px; box-sizing: border-box; margin-top: 10px; padding: 13px 16px; border: 1.5px solid #e0e4d8; border-radius: 16px; font: inherit; font-size: 17px; font-weight: 700; background: #fff; }
+  .qz-open:focus { outline: none; border-color: #16281d; background: #fafdf0; }
+  .qz-open.filled { border-color: #16281d; background: #f1fbc7; }
+  .qz-hint { display: block; margin-top: 6px; color: #6b7580; font-size: 13px; }
   .qz-submit { display: flex; justify-content: flex-end; margin: 24px 0 8px; }
   .qz-submit button {
     padding: 15px 34px; border: 0; border-radius: 999px; background: #d3f24a; color: #16281d;
@@ -122,6 +126,10 @@
   <div class="qz-q" id="q{{ q.id }}">
     <h3><span class="qz-num">{{ forloop.counter }}</span><span>{{ q.text }}</span></h3>
     {% if q.has_image %}<img class="qz-img" src="{% url 'question_image' q.pk %}" alt="Savol rasmi">{% endif %}
+    {% if q.is_open %}
+    <input type="text" class="qz-open" name="q{{ q.id }}" data-q="{{ q.id }}" placeholder="Javobingizni yozing" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100">
+    <small class="qz-hint">Masalan: 12, -3, 2/5 yoki 0,4</small>
+    {% endif %}
     {% for c in q.choices.all %}
     <label class="qz-opt">
       <input type="radio" name="q{{ q.id }}" value="{{ c.id }}" data-q="{{ q.id }}">
@@ -161,6 +169,11 @@
   function answered() {
     var seen = {};
     form.querySelectorAll('input[type=radio]:checked').forEach(function (r) { seen[r.dataset.q] = 1; });
+    form.querySelectorAll('input.qz-open').forEach(function (t) {
+      var on = t.value.trim() !== '';
+      t.classList.toggle('filled', on);
+      if (on) seen[t.dataset.q] = 1;
+    });
     return seen;
   }
   function refresh() {
@@ -173,6 +186,11 @@
     return count;
   }
   form.addEventListener('change', refresh);
+  form.addEventListener('input', refresh);
+  // Javob maydonida Enter bosilsa test tasodifan yakunlanib qolmasin
+  form.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('qz-open')) e.preventDefault();
+  });
   refresh();
 
   function clearKey() { try { sessionStorage.removeItem(key); } catch (e) {} }
