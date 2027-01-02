@@ -56,7 +56,9 @@ def manage_students(request):
 
     if q:
         by_phone = [sid for sid, p in phones.items() if q.replace(" ", "") in (p or "").replace(" ", "")]
+        by_tg = Q(telegram__telegram_id=int(q)) if q.isdigit() and len(q) <= 18 else Q(pk__in=[])
         users = users.filter(
+            by_tg |
             Q(first_name__icontains=q)
             | Q(last_name__icontains=q)
             | Q(username__icontains=q)
@@ -79,6 +81,7 @@ def manage_students(request):
         rows.append({
             "tg": bool(acc),
             "tg_user": (acc.tg_username or "") if acc else "",
+            "tg_id": acc.telegram_id if acc else "",
             "id": u.id,
             "name": ("%s %s" % (u.first_name, u.last_name)).strip() or "—",
             "username": u.username,
