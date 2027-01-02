@@ -84,7 +84,9 @@
     </div>
 
     <div class="rs-actions">
-      <a class="rs-btn main" href="{% url 'take_quiz' attempt.course.slug %}">Qayta urinish</a>
+      {% if attempt.answers %}<a class="rs-btn main" href="?review=1">💡 Javoblar va yechimlar</a>{% endif %}
+      {% if attempt.course.section == 'mavzu' and not other %}<a class="rs-btn dark" href="{% url 'test_mistakes' attempt.course.slug %}">❗ Xatolarim</a>{% endif %}
+      <a class="rs-btn{% if not attempt.answers %} main{% endif %}" href="{% url 'take_quiz' attempt.course.slug %}">Qayta urinish</a>
       <a class="rs-btn dark" href="{% url 'results_list' %}">Natijalarim</a>
       <a class="rs-btn" href="{% url 'leaderboard' %}">Liderlar</a>
       <a class="rs-btn" href="{% url 'tests_list' %}">Testlar</a>
