@@ -40,6 +40,7 @@
   function answeredMap() {
     var seen = {};
     form.querySelectorAll('input[type=radio]:checked').forEach(function (r) { seen[r.dataset.q] = 1; });
+    form.querySelectorAll('input.ex-open').forEach(function (t) { if (t.value.trim()) seen[t.dataset.q] = 1; });
     return seen;
   }
   function refresh() {
@@ -57,6 +58,7 @@
   function collect() {
     var a = {};
     form.querySelectorAll('input[type=radio]:checked').forEach(function (r) { a[r.dataset.q] = r.value; });
+    form.querySelectorAll('input.ex-open').forEach(function (t) { if (t.value.trim()) a[t.dataset.q] = t.value.trim(); });
     return a;
   }
   function secNow() {
@@ -81,6 +83,8 @@
   function applyDraft(d) {
     var a = d.answers || {};
     Object.keys(a).forEach(function (qid) {
+      var t = form.querySelector('input.ex-open[name="q' + qid + '"]');
+      if (t) { t.value = a[qid]; return; }
       var r = form.querySelector('input[name="q' + qid + '"][value="' + a[qid] + '"]');
       if (r) r.checked = true;
     });
@@ -108,6 +112,11 @@
   prevB.addEventListener('click', function () { go(cur - 1); });
   nextB.addEventListener('click', function () { go(cur + 1); });
   form.addEventListener('change', function () { refresh(); saveSoon(); });
+  /* Yozma javob: yozilganda darrov hisoblanadi, Enter testni yakunlab yubormaydi */
+  form.addEventListener('input', function (e) { if (e.target.classList.contains('ex-open')) { refresh(); saveSoon(); } });
+  form.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('ex-open')) { e.preventDefault(); go(cur + 1); }
+  });
 
   document.addEventListener('keydown', function (e) {
     if (paused || document.getElementById('intro')) return;
@@ -176,7 +185,7 @@
   var expr = '';
   var keys = ['C', '(', ')', '⌫', '7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];
   var ck = document.getElementById('ck');
-  keys.forEach(function (k) {
+  if (ck) keys.forEach(function (k) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = k;
     if ('÷×−+C⌫'.indexOf(k) >= 0) b.className = 'op';
@@ -198,7 +207,23 @@
     } else expr += k;
     cd.textContent = expr || '0';
   }
-  document.getElementById('calcBtn').addEventListener('click', function () { calcbox.classList.toggle('on'); });
+  /* SAT: Desmos grafik kalkulyatori (birinchi ochilganda yuklanadi) */
+  var dsm = document.getElementById('dsm'), dcalc = null, dload = false;
+  function openDesmos() {
+    if (!dsm || dcalc || dload) return;
+    if (window.Desmos) { dcalc = Desmos.GraphingCalculator(dsm, { keypad: true, expressions: true }); return; }
+    dload = true;
+    dsm.innerHTML = '<p class="ex-dload">Desmos yuklanmoqda…</p>';
+    var s = document.createElement('script');
+    s.src = 'https://www.desmos.com/api/v1.12/calculator.js?apiKey=b67f1130e02f405d84fb5f2605b53e97';
+    s.onload = function () { dsm.innerHTML = ''; dcalc = Desmos.GraphingCalculator(dsm, { keypad: true, expressions: true }); };
+    s.onerror = function () { dload = false; dsm.innerHTML = '<p class="ex-dload">Desmos yuklanmadi. Internetni tekshirib, qayta bosing.</p>'; };
+    document.head.appendChild(s);
+  }
+  document.getElementById('calcBtn').addEventListener('click', function () {
+    calcbox.classList.toggle('on');
+    if (calcbox.classList.contains('on')) openDesmos();
+  });
   document.getElementById('calcX').addEventListener('click', function () { calcbox.classList.remove('on'); });
 
   /* Kirish oynasi */
@@ -216,6 +241,7 @@
   var qiGo = document.getElementById('qiGo');
   if (draftOn) fetch(draftUrl, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
     if (!d || !d.answers) return;
+    if (d.answers.state) d.answers = (d.answers.state || {}).a || {};  // eski SAT qoralamasi
     var n = Object.keys(d.answers).length;
     if (!n && !d.cur && !d.sec) return;
     draft = d;
