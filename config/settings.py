@@ -40,8 +40,11 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     # http:// bilan kirganlarni avtomatik https:// ga o'tkazish
     SECURE_SSL_REDIRECT = True
-    # Brauzer 1 kun davomida saytni faqat https orqali ochadi
-    SECURE_HSTS_SECONDS = 86400
+    # Brauzer 1 yil davomida saytni faqat https orqali ochadi (www ham),
+    # va sayt brauzerlarning "doim https" ro'yxatiga (hstspreload.org) qo'shilishi mumkin
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 
 # --- Ilovalar ------------------------------------------------------------
 INSTALLED_APPS = [
