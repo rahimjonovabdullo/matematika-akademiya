@@ -237,6 +237,34 @@
 
   go(0);
 
+  /* To'liq ekran (Full screen): test boshlanganda yoqiladi */
+  (function () {
+    var d = document.documentElement;
+    var req = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!req) return; /* iPhone kabi qurilmalarda qo'llab-quvvatlanmaydi */
+    function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function goFs() {
+      if (isFs()) return;
+      try { var p = req.call(d); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    var gb = document.getElementById('qiGo');
+    if (gb) gb.addEventListener('click', goFs);
+    var fb = document.createElement('button');
+    fb.type = 'button';
+    fb.textContent = '⛶ To\u2019liq ekran';
+    fb.setAttribute('style', 'position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:65;' +
+      'padding:10px 18px;border-radius:999px;border:0;background:#16281d;color:#fff;font-weight:700;font-size:14px;font-family:inherit;' +
+      'box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer');
+    fb.hidden = true;
+    fb.onclick = goFs;
+    document.body.appendChild(fb);
+    function upd() { fb.hidden = isFs() || submitted || !!document.getElementById('intro'); }
+    document.addEventListener('fullscreenchange', upd);
+    document.addEventListener('webkitfullscreenchange', upd);
+    setInterval(upd, 1000);
+    upd();
+  })();
+
   /* Saqlangan qoralamani olish */
   var qiGo = document.getElementById('qiGo');
   if (draftOn) fetch(draftUrl, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
