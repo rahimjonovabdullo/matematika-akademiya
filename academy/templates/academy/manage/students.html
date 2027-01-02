@@ -64,3 +64,52 @@
     <table>
       <tr>
         <th>Holat</th><th>Ism</th><th>Login</th><th>Telegram</th><th>Telefon</th><th>Ro'yxatdan o'tgan</th><th class="st-num">Testlar</th><th>Yangi parol</th>
+      </tr>
+      {% for r in rows %}
+      <tr class="{% if r.online %}on{% endif %}">
+        <td><span class="st-dot{% if r.online %} on{% endif %}"><i></i>{% if r.online %}Onlayn{% else %}{{ r.ago }}{% endif %}</span></td>
+        <td class="st-name"><b>{{ r.name }}</b>{% if r.email %}<small>{{ r.email }}</small>{% endif %}</td>
+        <td><span class="st-login" title="Nusxalash uchun bosing" data-copy="{{ r.username }}">{{ r.username }}</span></td>
+        <td>{% if r.tg %}<span class="st-tg yes">✅ {% if r.tg_user %}@{{ r.tg_user }}{% else %}Ulangan{% endif %}</span>{% else %}<span class="st-tg no">❌ Ulanmagan</span>{% endif %}</td>
+        <td style="white-space:nowrap">{{ r.phone|default:"—" }}</td>
+        <td style="white-space:nowrap">{{ r.joined|date:"d.m.Y H:i" }}</td>
+        <td class="st-num">{{ r.tests }}</td>
+        <td>
+          {% if r.tg %}<span class="st-tgnote">Telegram orqali kiradi</span>{% else %}
+          <form class="st-pw" method="post" action="{% url 'manage_student_password' r.id %}" onsubmit="return confirm('{{ r.username }} uchun yangi parol o\'rnatilsinmi?')">
+            {% csrf_token %}
+            <input type="hidden" name="q" value="{{ q }}">
+            <input type="text" name="password" placeholder="yangi parol" minlength="4" required autocomplete="off">
+            <button type="submit">Saqlash</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+      <div class="st-empty">O'quvchi topilmadi.</div>
+    {% endif %}
+  </div>
+  <div class="st-note">«Onlayn» — oxirgi {{ online_min }} daqiqa ichida saytda faol bo'lganlar. Sahifa har 30 soniyada yangilanadi. Eski parol hech qachon ko'rinmaydi, faqat yangisini o'rnatish mumkin.</div>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-copy]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var t = el.getAttribute('data-copy');
+      if (navigator.clipboard) navigator.clipboard.writeText(t);
+      var old = el.textContent; el.textContent = 'Nusxalandi ✓';
+      setTimeout(function(){ el.textContent = old; }, 1200);
+    });
+  });
+  setInterval(function(){
+    var a = document.activeElement;
+    var typing = a && a.tagName === 'INPUT' && a.value;
+    var filled = Array.prototype.some.call(document.querySelectorAll('.st-pw input[name=password]'), function(i){ return i.value; });
+    if (!typing && !filled && !document.hidden) location.reload();
+  }, 30000);
+})();
+</script>
+{% endblock %}
