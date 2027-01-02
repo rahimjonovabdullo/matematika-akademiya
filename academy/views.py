@@ -4,7 +4,7 @@ import math
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.db.models import Avg, Count, Max
+from django.db.models import Avg, Count, Max, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -221,6 +221,16 @@ def take_quiz(request, slug):
     if not questions:
         messages.info(request, "Bu kurs uchun hali savollar qo'shilmagan.")
         return redirect("course_detail", slug=back.slug)
+
+    if course.category == "sat" and course.section == "mavzu":
+        # SAT mavzu testi: Attestatsiya ko'rinishida, kalkulyator o'rnida Desmos
+        questions = list(course.questions.prefetch_related(
+            Prefetch("choices", queryset=Choice.objects.order_by("id"))))
+        prep = {it["id"]: it for m in _sat_modules(questions) for it in m["qs"]}
+        for q in questions:
+            it = prep.get(q.id) or {}
+            q.passage, q.stem = it.get("passage", ""), it.get("stem", q.text)
+        return render(request, "academy/take_quiz.html", {"course": course, "questions": questions, "desmos": True})
 
     if course.category == "sat":
         modules = _sat_modules(questions)
