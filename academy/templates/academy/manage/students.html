@@ -47,7 +47,7 @@
   </div>
 
   <form class="st-form" method="get">
-    <input type="text" name="q" value="{{ q }}" placeholder="Ism, login yoki telefon" autocomplete="off">
+    <input type="text" name="q" value="{{ q }}" placeholder="Ism, login, telefon yoki Telegram ID" autocomplete="off">
     {% if only_online %}<input type="hidden" name="onlayn" value="1">{% endif %}
     {% if tg %}<input type="hidden" name="tg" value="{{ tg }}">{% endif %}
     <button type="submit">Qidirish</button>
@@ -63,7 +63,7 @@
     {% if rows %}
     <table>
       <tr>
-        <th>Holat</th><th>Ism</th><th>Login</th><th>Telegram</th><th>Telefon</th><th>Ro'yxatdan o'tgan</th><th class="st-num">Testlar</th><th>Yangi parol</th>
+        <th>Holat</th><th>Ism</th><th>Login</th><th>Telegram</th><th>Telegram ID</th><th>Ro'yxatdan o'tgan</th><th class="st-num">Testlar</th><th>Yangi parol</th>
       </tr>
       {% for r in rows %}
       <tr class="{% if r.online %}on{% endif %}">
@@ -71,7 +71,7 @@
         <td class="st-name"><b>{{ r.name }}</b>{% if r.email %}<small>{{ r.email }}</small>{% endif %}</td>
         <td><span class="st-login" title="Nusxalash uchun bosing" data-copy="{{ r.username }}">{{ r.username }}</span></td>
         <td>{% if r.tg %}<span class="st-tg yes">✅ {% if r.tg_user %}@{{ r.tg_user }}{% else %}Ulangan{% endif %}</span>{% else %}<span class="st-tg no">❌ Yo'q</span>{% endif %}</td>
-        <td style="white-space:nowrap">{{ r.phone|default:"—" }}</td>
+        <td>{% if r.tg_id %}<span class="st-login" title="Nusxalash uchun bosing" data-copy="{{ r.tg_id }}">{{ r.tg_id }}</span>{% else %}—{% endif %}</td>
         <td style="white-space:nowrap">{{ r.joined|date:"d.m.Y H:i" }}</td>
         <td class="st-num">{{ r.tests }}</td>
         <td>
