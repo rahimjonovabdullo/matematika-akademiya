@@ -47,7 +47,7 @@
       {% csrf_token %}
       {% if form.errors %}<div class="lg-err">Login yoki parol noto'g'ri.</div>{% endif %}
       {% for f in form %}
-        <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+        <label for="{{ f.id_for_label }}">{% if f.name == "username" %}Login{% elif f.name == "password" %}Parol{% else %}{{ f.label }}{% endif %}</label>
         {{ f }}
       {% endfor %}
       <input type="hidden" name="next" value="{{ next }}">
