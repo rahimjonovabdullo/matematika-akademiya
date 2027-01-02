@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load draft_tags %}
 {% block title %}{{ course.title }} — Mathschool{% endblock %}
 {% block crumb %}{{ course.title }}{% endblock %}
 {% block content %}
@@ -104,7 +105,7 @@
         <li>Savollar orasida erkin o'tishingiz va javobni o'zgartirishingiz mumkin.</li>
         <li>Natija darhol chiqadi, keyin har bir savolning to'g'ri javobi va yechimini ko'rasiz.</li>
       </ul>
-      {% if has_questions %}<a class="td-start" id="tdStart" href="{% url 'take_quiz' course.slug %}"><span>{% if my_attempts %}▶ Qayta ishlash{% else %}▶ Testni boshlash{% endif %}</span></a>{% else %}<span style="color:var(--mute)">Savollar tez orada qo'shiladi</span>{% endif %}
+      {% if has_questions %}{% draft_count course as dn %}<a class="td-start" id="tdStart" href="{% url 'take_quiz' course.slug %}"><span>{% if dn %}▶ Davom ettirish ({{ dn }} / {{ q_count }}){% elif my_attempts %}▶ Qayta ishlash{% else %}▶ Testni boshlash{% endif %}</span></a>{% else %}<span style="color:var(--mute)">Savollar tez orada qo'shiladi</span>{% endif %}
     </div>
     {% elif has_questions or not banks %}<a class="btn" href="{% url 'take_quiz' course.slug %}">Testni boshlash</a>{% endif %}
 
