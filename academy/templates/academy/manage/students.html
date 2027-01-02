@@ -32,6 +32,10 @@
   .st-pw{display:flex;gap:6px}
   .st-pw input{width:130px;padding:7px 10px;border:1px solid #e5e5df;border-radius:10px;font-size:13px;font-family:inherit}
   .st-pw button{padding:7px 12px;border:0;border-radius:10px;background:#14231c;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+  .st-tg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+  .st-tg.yes{background:#e6f4ff;color:#0b5cad}
+  .st-tg.no{background:#fff4e5;color:#a15c00}
+  .st-tgnote{font-size:13px;color:#6b7280;white-space:nowrap}
   .st-empty{padding:24px;text-align:center;color:#6b7280}
   .st-note{margin-top:10px;font-size:13px;color:#6b7280}
 </style>
@@ -45,9 +49,12 @@
   <form class="st-form" method="get">
     <input type="text" name="q" value="{{ q }}" placeholder="Ism, login yoki telefon" autocomplete="off">
     {% if only_online %}<input type="hidden" name="onlayn" value="1">{% endif %}
+    {% if tg %}<input type="hidden" name="tg" value="{{ tg }}">{% endif %}
     <button type="submit">Qidirish</button>
-    <a class="st-tab{% if not only_online %} on{% endif %}" href="{% url 'manage_students' %}{% if q %}?q={{ q|urlencode }}{% endif %}">Hammasi</a>
+    <a class="st-tab{% if not only_online and not tg %} on{% endif %}" href="{% url 'manage_students' %}{% if q %}?q={{ q|urlencode }}{% endif %}">Hammasi</a>
     <a class="st-tab{% if only_online %} on{% endif %}" href="{% url 'manage_students' %}?onlayn=1{% if q %}&q={{ q|urlencode }}{% endif %}">🟢 Faqat onlaynlar</a>
+    <a class="st-tab{% if tg == '1' %} on{% endif %}" href="{% url 'manage_students' %}?tg=1{% if q %}&q={{ q|urlencode }}{% endif %}">✈️ Telegram ulagan: {{ tg_yes }}</a>
+    <a class="st-tab{% if tg == '0' %} on{% endif %}" href="{% url 'manage_students' %}?tg=0{% if q %}&q={{ q|urlencode }}{% endif %}">⚠️ Ulamagan: {{ tg_no }}</a>
   </form>
 
   <div class="st-info">Topildi: <b>{{ found }}</b> ta o'quvchi{% if found > limit %} (birinchi {{ limit }} tasi ko'rsatilgan){% endif %}</div>
@@ -56,50 +63,4 @@
     {% if rows %}
     <table>
       <tr>
-        <th>Holat</th><th>Ism</th><th>Login</th><th>Telefon</th><th>Ro'yxatdan o'tgan</th><th class="st-num">Testlar</th><th>Yangi parol</th>
-      </tr>
-      {% for r in rows %}
-      <tr class="{% if r.online %}on{% endif %}">
-        <td><span class="st-dot{% if r.online %} on{% endif %}"><i></i>{% if r.online %}Onlayn{% else %}{{ r.ago }}{% endif %}</span></td>
-        <td class="st-name"><b>{{ r.name }}</b>{% if r.email %}<small>{{ r.email }}</small>{% endif %}</td>
-        <td><span class="st-login" title="Nusxalash uchun bosing" data-copy="{{ r.username }}">{{ r.username }}</span></td>
-        <td style="white-space:nowrap">{{ r.phone|default:"—" }}</td>
-        <td style="white-space:nowrap">{{ r.joined|date:"d.m.Y H:i" }}</td>
-        <td class="st-num">{{ r.tests }}</td>
-        <td>
-          <form class="st-pw" method="post" action="{% url 'manage_student_password' r.id %}" onsubmit="return confirm('{{ r.username }} uchun yangi parol o\'rnatilsinmi?')">
-            {% csrf_token %}
-            <input type="hidden" name="q" value="{{ q }}">
-            <input type="text" name="password" placeholder="yangi parol" minlength="4" required autocomplete="off">
-            <button type="submit">Saqlash</button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </table>
-    {% else %}
-      <div class="st-empty">O'quvchi topilmadi.</div>
-    {% endif %}
-  </div>
-  <div class="st-note">«Onlayn» — oxirgi {{ online_min }} daqiqa ichida saytda faol bo'lganlar. Sahifa har 30 soniyada yangilanadi. Eski parol hech qachon ko'rinmaydi, faqat yangisini o'rnatish mumkin.</div>
-</div>
-
-<script>
-(function(){
-  document.querySelectorAll('[data-copy]').forEach(function(el){
-    el.addEventListener('click', function(){
-      var t = el.getAttribute('data-copy');
-      if (navigator.clipboard) navigator.clipboard.writeText(t);
-      var old = el.textContent; el.textContent = 'Nusxalandi ✓';
-      setTimeout(function(){ el.textContent = old; }, 1200);
-    });
-  });
-  setInterval(function(){
-    var a = document.activeElement;
-    var typing = a && a.tagName === 'INPUT' && a.value;
-    var filled = Array.prototype.some.call(document.querySelectorAll('.st-pw input[name=password]'), function(i){ return i.value; });
-    if (!typing && !filled && !document.hidden) location.reload();
-  }, 30000);
-})();
-</script>
-{% endblock %}
+        <th>Holat</th><th>Ism</th><th>Login</th><th>Telegram</th><th>Telefon</th><th>Ro'yxatdan o'tgan</th><th class="st-num">Testlar</th><th>Yangi parol</th>
