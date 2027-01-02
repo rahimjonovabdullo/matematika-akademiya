@@ -35,11 +35,16 @@ def manage_students(request):
     """Barcha ro'yxatdan o'tgan o'quvchilar va kim onlayn (faqat bosh admin uchun)."""
     q = request.GET.get("q", "").strip()
     only_online = request.GET.get("onlayn") == "1"
+    tg = request.GET.get("tg", "")
+    if tg not in ("1", "0"):
+        tg = ""
     now = timezone.now()
     edge = now - timedelta(minutes=ONLINE_MIN)
 
     base = User.objects.filter(is_staff=False, is_superuser=False)
     online_count = base.filter(last_login__gte=edge).count()
+    tg_yes = base.filter(telegram__isnull=False).count()
+    tg_no = base.filter(telegram__isnull=True).count()
     users = base
 
     # Telefon raqamlari (kursga yozilish so'rovlaridan)
@@ -60,13 +65,20 @@ def manage_students(request):
         )
     if only_online:
         users = users.filter(last_login__gte=edge)
+    if tg == "1":
+        users = users.filter(telegram__isnull=False)
+    elif tg == "0":
+        users = users.filter(telegram__isnull=True)
 
-    users = users.annotate(n_tests=Count("attempts", distinct=True)).order_by("-last_login", "-date_joined")
+    users = users.select_related("telegram").annotate(n_tests=Count("attempts", distinct=True)).order_by("-last_login", "-date_joined")
     found = users.count()
 
     rows = []
     for u in users[:LIMIT]:
+        acc = getattr(u, "telegram", None)
         rows.append({
+            "tg": bool(acc),
+            "tg_user": (acc.tg_username or "") if acc else "",
             "id": u.id,
             "name": ("%s %s" % (u.first_name, u.last_name)).strip() or "—",
             "username": u.username,
@@ -81,6 +93,7 @@ def manage_students(request):
     return render(request, "academy/manage/students.html", {
         "rows": rows, "found": found, "limit": LIMIT, "q": q,
         "only_online": only_online, "online_count": online_count, "online_min": ONLINE_MIN,
+        "tg": tg, "tg_yes": tg_yes, "tg_no": tg_no,
     })
 
 
